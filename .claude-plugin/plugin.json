@@ -1,0 +1,27 @@
+{
+  "name": "zopdev",
+  "displayName": "ZopDev",
+  "version": "1.20.2",
+  "description": "ZopNight cloud cost and governance plus ZopDay deploys on AWS, Azure and GCP, through the hosted ZopDev MCP server. Read-only by default.",
+  "author": {
+    "name": "ZopDev",
+    "url": "https://zop.dev"
+  },
+  "homepage": "https://zop.dev/learn/mcp-server",
+  "repository": "https://github.com/zopdev/mcp",
+  "license": "Apache-2.0",
+  "keywords": [
+    "mcp",
+    "finops",
+    "cloud-cost",
+    "aws",
+    "azure",
+    "gcp",
+    "kubernetes",
+    "deploy"
+  ],
+  "documentationUrl": "https://zop.dev/developer-docs/integrations/mcp-server/overview",
+  "supportUrl": "https://github.com/zopdev/mcp/issues",
+  "privacyPolicyUrl": "https://zop.dev/legal/privacy-policy",
+  "termsOfServiceUrl": "https://zop.dev/legal/website-terms-of-service"
+}

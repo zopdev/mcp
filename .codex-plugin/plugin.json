@@ -1,0 +1,42 @@
+{
+  "name": "zopdev",
+  "version": "1.20.2",
+  "description": "ZopNight cloud cost and governance plus ZopDay deploys on AWS, Azure and GCP, through the hosted ZopDev MCP server. Read-only by default.",
+  "author": {
+    "name": "ZopDev",
+    "url": "https://zop.dev"
+  },
+  "homepage": "https://zop.dev/learn/mcp-server",
+  "repository": "https://github.com/zopdev/mcp",
+  "license": "Apache-2.0",
+  "keywords": [
+    "mcp",
+    "finops",
+    "cloud-cost",
+    "aws",
+    "azure",
+    "gcp",
+    "kubernetes",
+    "deploy"
+  ],
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "ZopDev",
+    "shortDescription": "Cloud cost, governance and deploys on AWS, Azure and GCP",
+    "longDescription": "ZopNight cloud cost and governance plus ZopDay deploys on AWS, Azure and GCP, through the hosted ZopDev MCP server. Read-only by default. Writes are opt-in per organisation and scoped per token.",
+    "developerName": "ZopDev",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://zop.dev",
+    "privacyPolicyURL": "https://zop.dev/legal/privacy-policy",
+    "termsOfServiceURL": "https://zop.dev/legal/website-terms-of-service",
+    "defaultPrompt": [
+      "What is our month-to-date cloud spend, by provider?",
+      "Which non-production databases ran all weekend?",
+      "Show open recommendations over $500 a month that do not stop anything."
+    ]
+  }
+}

@@ -9,7 +9,7 @@ A hosted, remote Model Context Protocol server that gives an AI assistant ground
 your ZopDev organisation's cloud estate: what is running, what it costs, what is wasted, what is
 scheduled, who owns it, and what shipped.
 
-Point Claude Code, Claude Desktop, Cursor or Codex at it and ask questions that previously took
+Point Claude, Claude Code, ChatGPT, Cursor or Codex at it and ask questions that previously took
 six browser tabs and a spreadsheet — *which non-production databases ran all weekend*, *what is
 our month-to-date Azure spend*, *show me every open recommendation over $500 a month we can
 apply without stopping anything.*
@@ -60,7 +60,27 @@ the consent screen; the client handles registration, PKCE and token refresh.
 claude mcp add zopdev https://api.zop.dev/mcp-server -t http
 ```
 
-**Cursor / Claude Desktop / Codex**
+**Claude (claude.ai and Claude Desktop)**
+
+Remote servers are added as a connector, not in `claude_desktop_config.json`: **Settings → Connectors →
+Add custom connector**, enter `https://api.zop.dev/mcp-server`, and sign in when asked. Claude connects
+from Anthropic's servers, which is why the endpoint is public.
+
+**Codex** (CLI and IDE extension, `~/.codex/config.toml`)
+```toml
+[mcp_servers.zopdev]
+url = "https://api.zop.dev/mcp-server"
+```
+Then sign in once with `codex mcp login zopdev` (add `--no-browser` on a headless machine).
+
+**ChatGPT**
+
+Open [chatgpt.com/plugins](https://chatgpt.com/plugins), select **+**, then **Add custom MCP server**.
+Give it a name, enter `https://api.zop.dev/mcp-server` as the URL, choose OAuth for authentication,
+review the warning and create it. OpenAI offers custom MCP servers on ChatGPT Business and
+Enterprise/Edu on the web; on Pro they are limited to read and fetch.
+
+**Cursor** (`.cursor/mcp.json` in a project, or `~/.cursor/mcp.json`)
 ```json
 {
   "mcpServers": {
@@ -90,6 +110,23 @@ On first use you are sent to a ZopDev consent screen listing the scopes requeste
 `mcp:write`) and the exact write tools each admits. Approve, and you are connected. The client
 then appears under **Connected Apps**, where you can revoke it at any time.
 
+### As a plugin
+
+This repository is also a plugin marketplace for Claude Code and Codex. The plugin adds the same
+server and signs in through OAuth on first use.
+
+**Claude Code**
+```
+/plugin install zopdev --marketplace zopdev/mcp
+```
+(or `/plugin marketplace add zopdev/mcp`, then `/plugin install zopdev@zopdev`)
+
+**Codex**
+```bash
+codex plugin marketplace add zopdev/mcp
+codex plugin add zopdev@zopdev
+```
+
 ### Personal access token — for CI, scripts and non-browser clients
 
 Create one under your profile → **[Developer Settings](https://zop.dev/zopnight/app/developer)
@@ -110,6 +147,14 @@ claude mcp add zopdev https://api.zop.dev/mcp-server -t http \
     }
   }
 }
+```
+
+For Codex, keep the token in an environment variable rather than in the file:
+
+```toml
+[mcp_servers.zopdev]
+url = "https://api.zop.dev/mcp-server"
+bearer_token_env_var = "ZOPDEV_TOKEN"
 ```
 
 A PAT carries **your** identity — it can do what you can do, and no more. Every call resolves
@@ -235,9 +280,10 @@ repository.
 
 - **Read-only by default.** Every organisation starts at write tier `none`.
 - **A global kill switch.** `MCP_WRITE_ENABLED` defaults to off, so the write surface is inert until an operator flips it — not merely unadvertised.
-- **Four tiers.** `none` (default), 1 metadata-only, 2 reversible, 3 irreversible. Tier 3 additionally requires an organisation-bound token.
+- **Four tiers.** `none` (default), 1 metadata-only, 2 reversible, 3 irreversible or access-changing. Every write, at any tier, requires an organisation-bound token; an unbound token is read-only.
 - **Gated at the gateway, not here.** Organisation write tier, live RBAC and per-token scope are resolved and enforced at the single ingress that already owns authentication and routing. This server owns no authorization logic and is a stateless executor.
-- **Permanently out of scope, at every tier.** Roles and permissions, user management, organisation and cloud-account deletion, credential access, and bulk actions. `get_service_config` redacts every environment-variable value; no tool returns one.
+- **Permanently out of scope, at every tier.** Granting roles to people at the organisation level, editing permissions, connecting or changing cloud accounts, AI-gateway virtual keys, changing or deleting the organisation, and reading credentials. Approving a remediation step is a person's decision in the console: `approve_workflow_step` returns the console link and approves nothing. `get_service_config` redacts every environment-variable value; no tool returns one.
+- **Access changes are top tier.** Creating, changing or deleting roles, adding, changing or removing organisation members, adding a team member or changing their role, creating or changing approval policies, and deleting any policy are tier 3 only.
 - **Everything is audited.** Reads and writes both land in the audit trail with `source: mcp`. A read never stores its response payload — on success or failure — though the failure *message* is preserved for debugging. Writes keep theirs.
 
 ### Write access
@@ -247,7 +293,7 @@ repository.
 | **Read-only** | Nothing. Read tools only |
 | **Metadata only** | ZopDev's own records — budgets, recommendation status, tag acceptance. No cloud state, no cost |
 | **Reversible changes** | Bounded blast radius — schedules, overrides, tagging policies, service deploys, rollbacks, config |
-| **Irreversible changes** | No undo, or incurs cost — starting/stopping resources, provisioning, Kubernetes writes, deletes |
+| **Irreversible changes** | No undo, incurs cost, or changes who has access — starting/stopping resources, provisioning, Kubernetes writes, deletes, roles, members, approval policies |
 
 The settings are cumulative. Calling a write tool requires **all three** of: the organisation's
 setting admits it, your live role permits the underlying action, and your token carries the
@@ -304,7 +350,10 @@ The protected-resource document is also served at the path-suffixed location som
 first, `https://api.zop.dev/.well-known/oauth-protected-resource/mcp-server`, with an identical
 body. Either one works.
 
-MCP protocol revisions supported: `2024-11-05`, `2025-03-26`, `2025-06-18`, `2026-07-28`.
+MCP protocol revisions offered: `2024-11-05`, `2025-03-26` and `2025-06-18` (the default; a client
+asking for a newer revision is offered this one). `2026-07-28` is implemented but not offered by default. On
+`2025-06-18` and later every tool carries a `title` and explicit `readOnlyHint`, `destructiveHint` and
+`openWorldHint` annotations, and results carry `structuredContent`.
 
 ---
 
@@ -336,7 +385,8 @@ services to your clusters.
 For questions about your own organisation's data, cost figures or access, contact ZopDev support
 rather than opening a public issue.
 
-This repository contains documentation and the MCP server manifest only. The server itself is
+This repository contains documentation, the MCP registry manifest (`server.json`), and the Claude Code
+and Codex plugin manifests (`.claude-plugin/`, `.codex-plugin/`, `.mcp.json`, `.agents/plugins/`) only. The server itself is
 hosted and remote; no source code is distributed here.
 
 Licensed under [Apache-2.0](LICENSE).
