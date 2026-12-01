@@ -19,9 +19,5 @@
     "gcp",
     "kubernetes",
     "deploy"
-  ],
-  "documentationUrl": "https://zop.dev/developer-docs/integrations/mcp-server/overview",
-  "supportUrl": "https://github.com/zopdev/mcp/issues",
-  "privacyPolicyUrl": "https://zop.dev/legal/privacy-policy",
-  "termsOfServiceUrl": "https://zop.dev/legal/website-terms-of-service"
+  ]
 }

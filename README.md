@@ -117,9 +117,9 @@ server and signs in through OAuth on first use.
 
 **Claude Code**
 ```
-/plugin install zopdev --marketplace zopdev/mcp
+/plugin marketplace add zopdev/mcp
+/plugin install zopdev@zopdev
 ```
-(or `/plugin marketplace add zopdev/mcp`, then `/plugin install zopdev@zopdev`)
 
 **Codex**
 ```bash
@@ -282,7 +282,7 @@ repository.
 - **A global kill switch.** `MCP_WRITE_ENABLED` defaults to off, so the write surface is inert until an operator flips it — not merely unadvertised.
 - **Four tiers.** `none` (default), 1 metadata-only, 2 reversible, 3 irreversible or access-changing. Every write, at any tier, requires an organisation-bound token; an unbound token is read-only.
 - **Gated at the gateway, not here.** Organisation write tier, live RBAC and per-token scope are resolved and enforced at the single ingress that already owns authentication and routing. This server owns no authorization logic and is a stateless executor.
-- **Permanently out of scope, at every tier.** Granting roles to people at the organisation level, editing permissions, connecting or changing cloud accounts, AI-gateway virtual keys, changing or deleting the organisation, and reading credentials. Approving a remediation step is a person's decision in the console: `approve_workflow_step` returns the console link and approves nothing. `get_service_config` redacts every environment-variable value; no tool returns one.
+- **Permanently out of scope, at every tier.** Granting roles to people at the organisation level, editing permissions, connecting or changing cloud accounts, AI-gateway virtual keys, changing or deleting the organisation, and reading credentials. Approving a remediation step is a person's decision in the console: `get_workflow_approval_link` returns the console link and approves nothing. `get_service_config` redacts every environment-variable value; no tool returns one.
 - **Access changes are top tier.** Creating, changing or deleting roles, adding, changing or removing organisation members, adding a team member or changing their role, creating or changing approval policies, and deleting any policy are tier 3 only.
 - **Everything is audited.** Reads and writes both land in the audit trail with `source: mcp`. A read never stores its response payload — on success or failure — though the failure *message* is preserved for debugging. Writes keep theirs.
 
@@ -364,7 +364,9 @@ asking for a newer revision is offered this one). `2026-07-28` is implemented bu
 | `401` with no sign-in prompt | Client cannot drive a browser — use a PAT |
 | Connection fails in Claude Code | Missing `-t http` |
 | "MCP not enabled" | Organisation toggle is off — an admin must enable it |
-| `mcp_write_not_allowed` | The tool needs a higher write access level than the org allows |
+| `mcp_write_tier_too_low` | The tool needs a higher write access level than the org allows; an org Admin can raise it in Settings → Organisation |
+| `mcp_write_not_allowed` | MCP write is not enabled for this organisation |
+| ZopDev tools missing in Codex, no sign-in prompt | Codex does not sign in again by itself after its tokens expire or are revoked; run `codex mcp login zopdev` |
 | Write tool missing from the list | Your PAT was minted without that capability, or your scopes exclude it |
 | Tool missing entirely | Your role doesn't permit it |
 
