@@ -365,7 +365,7 @@ asking for a newer revision is offered this one). `2026-07-28` is implemented bu
 | Connection fails in Claude Code | Missing `-t http` |
 | "MCP not enabled" | Organisation toggle is off — an admin must enable it |
 | `mcp_write_tier_too_low` | The tool needs a higher write access level than the org allows; an org Admin can raise it in Settings → Organisation |
-| `mcp_write_not_allowed` | MCP write is not enabled for this organisation |
+| `mcp_write_not_allowed` | MCP write is not enabled for this organisation, or your token isn't bound to an organisation (create an org-bound PAT or reconnect) |
 | ZopDev tools missing in Codex, no sign-in prompt | Codex does not sign in again by itself after its tokens expire or are revoked; run `codex mcp login zopdev` |
 | Write tool missing from the list | Your PAT was minted without that capability, or your scopes exclude it |
 | Tool missing entirely | Your role doesn't permit it |
