@@ -1,7 +1,7 @@
 {
   "name": "zopdev",
   "displayName": "ZopDev",
-  "version": "1.20.2",
+  "version": "1.21.0",
   "description": "ZopNight cloud cost and governance plus ZopDay deploys on AWS, Azure and GCP, through the hosted ZopDev MCP server. Read-only by default.",
   "author": {
     "name": "ZopDev",
