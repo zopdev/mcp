@@ -26,7 +26,7 @@ One server covers both ZopDev products:
 | **Endpoint** | `https://api.zop.dev/mcp-server` |
 | **Transport** | `streamable-http` (JSON-RPC 2.0 over HTTP POST) |
 | **Auth** | OAuth 2.1 (recommended) or a personal access token |
-| **Tools** | 373 — 198 read, 175 write |
+| **Tools** | 375 — 198 read, 177 write |
 | **Default access** | Read-only. Writes are opt-in per organisation and scoped per token |
 | **Privacy policy** | https://zop.dev/legal/privacy-policy |
 | **Terms of service** | https://zop.dev/legal/website-terms-of-service |
@@ -213,11 +213,11 @@ integrations, dashboards, provisioning, deploys and remediation workflows.
 | **Explore** | 24 | 20 | 4 | organisations, cloud accounts, resources, teams, discovery status |
 | **Cost** | 59 | 48 | 11 | cost and savings summaries, breakdowns, trends, budgets, billing sync |
 | **Optimize** | 22 | 10 | 12 | recommendations and their savings, schedules, overrides, resource groups |
-| **Operate** | 55 | 24 | 31 | start/stop history, actions, scheduler events, provisioning jobs |
+| **Operate** | 57 | 24 | 33 | start/stop history, actions, scheduler events, provisioning jobs |
 | **Govern** | 107 | 41 | 66 | tagging policies, smart tags, roles, users, audit logs, notifications |
 | **Ship** | 87 | 36 | 51 | projects, environments, Services, infrastructure, deploy status |
 | **Diagnose** | 15 | 15 | 0 | metrics, error detail, state behind a failed deploy or job |
-| **Total** | **373** | **198** | **175** | |
+| **Total** | **375** | **198** | **177** | |
 
 <!-- TOOLS:END -->
 
