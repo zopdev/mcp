@@ -111,11 +111,17 @@ jobs:
             fi
           fi
 
-      - name: Update server.json version
+      - name: Update the version in server.json and the plugin manifests
         run: |
           set -euo pipefail
           jq --arg v "$VERSION" '.version = $v' server.json > server.tmp
           mv server.tmp server.json
+          # The Claude Code and Codex plugin manifests carry the same version, so
+          # an installed plugin updates when the server does.
+          for f in .claude-plugin/plugin.json .codex-plugin/plugin.json; do
+            jq --arg v "$VERSION" '.version = $v' "$f" > plugin.tmp
+            mv plugin.tmp "$f"
+          done
 
       # Rewritten between markers rather than patched in place: the table's shape
       # changes when a tool category is added, so a line-oriented edit would
@@ -178,6 +184,6 @@ jobs:
           fi
           git config user.name  "zopdev-bot"
           git config user.email "noreply@zop.dev"
-          git add README.md server.json
+          git add README.md server.json .claude-plugin/plugin.json .codex-plugin/plugin.json
           git commit -m "chore: sync mcp-server ${VERSION}${SOURCE_SHA:+ (${SOURCE_SHA})}"
           git push
