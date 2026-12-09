@@ -3,7 +3,7 @@
   "name": "dev.zop/zopdev-mcp",
   "title": "ZopDev MCP",
   "description": "Cloud cost and governance (ZopNight) and deploys (ZopDay) on AWS/Azure/GCP. Read-only by default",
-  "version": "1.22.1",
+  "version": "1.22.2",
   "websiteUrl": "https://zop.dev",
   "icons": [
     {
