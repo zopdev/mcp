@@ -55,9 +55,14 @@ Once it is on, most clients will sign you in — there is nothing to copy by han
 Any client that can open a browser discovers the sign-in flow by itself. Add the URL and approve
 the consent screen; the client handles registration, PKCE and token refresh.
 
-**Claude Code**
+**One click** — opens the tool and adds the server; you approve the consent screen on first use:
+
+[![Add to Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=zopdev&config=eyJ1cmwiOiJodHRwczovL2FwaS56b3AuZGV2L21jcC1zZXJ2ZXIifQ%3D%3D)
+[![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_Server-0098FF?style=flat-square&logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect/mcp/install?name=zopdev&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fapi.zop.dev%2Fmcp-server%22%7D)
+
+**Claude Code** — adds the server for every project and opens the sign-in:
 ```bash
-claude mcp add zopdev https://api.zop.dev/mcp-server -t http
+claude mcp add --transport http --scope user zopdev https://api.zop.dev/mcp-server && claude mcp login zopdev
 ```
 
 **Claude (claude.ai and Claude Desktop)**
@@ -66,12 +71,22 @@ Remote servers are added as a connector, not in `claude_desktop_config.json`: **
 Add custom connector**, enter `https://api.zop.dev/mcp-server`, and sign in when asked. Claude connects
 from Anthropic's servers, which is why the endpoint is public.
 
-**Codex** (CLI and IDE extension, `~/.codex/config.toml`)
+**Codex** — one line; it detects OAuth and starts the sign-in by itself:
+```bash
+codex mcp add zopdev --url https://api.zop.dev/mcp-server
+```
+Or by hand in `~/.codex/config.toml` (CLI and IDE extension):
 ```toml
 [mcp_servers.zopdev]
 url = "https://api.zop.dev/mcp-server"
 ```
 Then sign in once with `codex mcp login zopdev` (add `--no-browser` on a headless machine).
+
+**Gemini CLI**
+```bash
+gemini mcp add --scope user --transport http zopdev https://api.zop.dev/mcp-server
+```
+Then start Gemini CLI and run `/mcp auth zopdev`.
 
 **ChatGPT**
 
@@ -103,8 +118,9 @@ Enterprise/Edu on the web; on Pro they are limited to read and fetch.
 }
 ```
 
-The `-t http` flag on Claude Code is required — it selects Streamable HTTP transport. Without
-it, Claude Code treats the URL as a command to execute rather than a server to call.
+The `--transport http` flag on Claude Code and Gemini CLI is required — it selects Streamable HTTP
+transport. Without it, the tool treats the URL as a command to execute rather than a server to call.
+`--scope user` makes the server available in every project, not only the current folder.
 
 On first use you are sent to a ZopDev consent screen listing the scopes requested (`mcp:read`,
 `mcp:write`) and the exact write tools each admits. Approve, and you are connected. The client
@@ -129,12 +145,12 @@ codex plugin add zopdev@zopdev
 
 ### Personal access token — for CI, scripts and non-browser clients
 
-Create one under your profile → **[Developer Settings](https://zop.dev/zopnight/app/developer)
+Create one under **[Settings → API & MCP](https://zop.dev/zopnight/app/settings/api-mcp)
 → Create Token**, ticking the write capabilities it should carry. It is shown once and starts
 `zn_pat_`.
 
 ```bash
-claude mcp add zopdev https://api.zop.dev/mcp-server -t http \
+claude mcp add --transport http --scope user zopdev https://api.zop.dev/mcp-server \
   -H "Authorization: Bearer YOUR_TOKEN"
 ```
 
@@ -332,7 +348,9 @@ excluded from every automated write path by design.
 
 OAuth 2.1 with PKCE (required), Dynamic Client Registration (RFC 7591), Protected Resource
 Metadata (RFC 9728), Authorization Server Metadata (RFC 8414), refresh-token rotation with reuse
-detection (RFC 9700 §4.14.2), and token revocation (RFC 7009).
+detection (RFC 9700 §4.14.2), token revocation (RFC 7009), resource indicators (RFC 8707),
+the authorization-response `iss` parameter (RFC 9207), and OAuth Client ID Metadata Documents, so
+a client can use an HTTPS URL as its `client_id` instead of registering.
 
 All of these sit at the **host root**, not under `/mcp-server` — that path only accepts
 JSON-RPC `POST` and answers a discovery `GET` with `405`:
@@ -362,7 +380,7 @@ asking for a newer revision is offered this one). `2026-07-28` is implemented bu
 | Symptom | Cause |
 |---|---|
 | `401` with no sign-in prompt | Client cannot drive a browser — use a PAT |
-| Connection fails in Claude Code | Missing `-t http` |
+| Connection fails in Claude Code or Gemini CLI | Missing `--transport http` |
 | "MCP not enabled" | Organisation toggle is off — an admin must enable it |
 | `mcp_write_tier_too_low` | The tool needs a higher write access level than the org allows; an org Admin can raise it in Settings → Organisation |
 | `mcp_write_not_allowed` | MCP write is not enabled for this organisation, or your token isn't bound to an organisation (create an org-bound PAT or reconnect) |
