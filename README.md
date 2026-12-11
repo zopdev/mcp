@@ -387,8 +387,10 @@ services to your clusters.
 For questions about your own organisation's data, cost figures or access, contact ZopDev support
 rather than opening a public issue.
 
-This repository contains documentation, the MCP registry manifest (`server.json`), and the Claude Code
-and Codex plugin manifests (`.claude-plugin/`, `.codex-plugin/`, `.mcp.json`, `.agents/plugins/`) only. The server itself is
-hosted and remote; no source code is distributed here.
+This repository contains documentation, the MCP registry manifest (`server.json`), the Claude Code
+and Codex plugin manifests (`.claude-plugin/`, `.codex-plugin/`, `.mcp.json`, `.agents/plugins/`), the ChatGPT/Codex
+directory package (`openai/`), and the checks that keep them in step with the server (`scripts/`). The server itself is
+hosted and remote; no server source code is distributed here. See [CONTRIBUTING.md](CONTRIBUTING.md) for what each
+file is and how to change it.
 
 Licensed under [Apache-2.0](LICENSE).

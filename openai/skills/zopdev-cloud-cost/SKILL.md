@@ -1,0 +1,29 @@
+---
+name: zopdev-cloud-cost
+description: Answer questions about cloud cost, waste, budgets, tagging and deploys on AWS, Azure and GCP with the ZopDev tools. Use when the user asks what their cloud spend is, where money is wasted, which recommendations to apply, whether budgets or tagging policies are met, or what changed in their ZopDev organisation.
+---
+
+# ZopDev cloud cost and governance
+
+Use the ZopDev tools to answer from the user's own ZopDev organisation. Do not guess figures.
+
+## Before the first answer
+
+1. Call `list_organisations`. Every other tool needs an `org_id`.
+2. If the user has more than one organisation, ask which one, unless the question names it.
+3. If a tool says MCP is not enabled for the organisation, tell the user that an admin must turn it on in ZopDev under Settings > Organisation > MCP Server. Do not retry.
+
+## Answering
+
+- Spend: use the cost tools (for example `get_cost_overview`, `get_cost_by_provider`, `get_cost_trends`). Say the period and the currency the tool returns.
+- Waste and savings: use `get_recommendations`. Give the monthly saving and the evidence the tool returns for each one.
+- Budgets: use `list_budgets` and `get_budget_spend`. A budget only sends alerts. It never stops or limits a resource.
+- Tagging: use `list_tagging_violations`.
+- Keep amounts exactly as returned. Do not add up figures in different currencies.
+
+## Changes
+
+- Reading never changes anything. Change something only when the user asks for that change.
+- Before a change, say what will change, on which resource, and ask the user to confirm.
+- If a write is refused because of the organisation's write level, the user's role or the connection's permissions, explain which one and stop. Do not look for another tool that does the same change.
+- ZopDev never returns cloud credentials or secret values. Do not ask the user to paste keys or passwords into the chat.

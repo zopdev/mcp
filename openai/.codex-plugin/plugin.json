@@ -1,0 +1,108 @@
+{
+  "name": "zopdev",
+  "version": "1.23.0",
+  "description": "ZopNight cloud cost and governance plus ZopDay deploys on AWS, Azure and GCP, through the hosted ZopDev MCP server. Read-only by default.",
+  "author": {
+    "name": "ZopDev",
+    "email": "support@zop.dev",
+    "url": "https://zop.dev"
+  },
+  "homepage": "https://zop.dev/learn/mcp-server",
+  "repository": "https://github.com/zopdev/mcp",
+  "license": "Apache-2.0",
+  "keywords": [
+    "finops",
+    "cloud cost",
+    "cloud spend",
+    "aws",
+    "azure",
+    "gcp",
+    "kubernetes",
+    "budgets",
+    "recommendations",
+    "tagging",
+    "deploy"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "ZopDev",
+    "shortDescription": "Cloud cost, waste and deploys",
+    "longDescription": "ZopDev connects ChatGPT to your organisation's cloud estate on AWS, Azure and GCP through ZopNight (cloud cost and governance) and ZopDay (build and deploy).\n\nAsk what is running, what it costs, what is wasted and who owns it: month-to-date spend by provider, team or tag, cost trends, savings recommendations with the evidence behind them, budgets and their live spend, tagging-policy violations, schedules, audit logs and deploy status.\n\nWho it is for: engineering, platform and FinOps teams that use ZopDev.\n\nLimitations: you need a ZopDev account, and an admin of your ZopDev organisation must turn on the MCP server under Settings > Organisation > MCP Server. Access is read-only by default. Changes (for example creating a budget or a schedule) are possible only when the organisation's admin allows that write level, your role permits the action, and you approved write access when you connected. ZopDev never returns cloud credentials or secret values, and it does not move money.",
+    "developerName": "ZopDev",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read cloud cost and spend",
+      "Find savings recommendations",
+      "Check budgets and tagging policies",
+      "Review schedules, audit logs and deploys",
+      "Create budgets and schedules when your organisation allows writes"
+    ],
+    "websiteURL": "https://zop.dev",
+    "supportURL": "https://zop.dev/contact",
+    "privacyPolicyURL": "https://zop.dev/legal/privacy-policy",
+    "termsOfServiceURL": "https://zop.dev/legal/website-terms-of-service",
+    "defaultPrompt": [
+      "What is our month-to-date cloud spend, by provider?",
+      "Which open recommendations save the most each month?",
+      "Which resources break our tagging policy?"
+    ],
+    "brandColor": "#2A4494",
+    "brandColorDark": "#F58549",
+    "composerIcon": "./assets/logo.png",
+    "logo": "./assets/logo.png"
+  },
+  "review": {
+    "test_cases": {
+      "positive": [
+        {
+          "description": "Lists the organisations the connected ZopDev account belongs to. This is the first call for every other tool, which needs an organisation id.",
+          "prompt": "List my ZopDev organisations.",
+          "tools_triggered": "list_organisations",
+          "expected_behavior": "Returns the demo organisation by name and id, and nothing from other accounts."
+        },
+        {
+          "description": "Reads month-to-date cloud spend split by cloud provider for the demo organisation.",
+          "prompt": "What is our month-to-date cloud spend, by provider?",
+          "tools_triggered": "get_cost_by_provider",
+          "expected_behavior": "Shows a total and one amount per provider (for example AWS, Azure, GCP) in the organisation's currency, for the current month."
+        },
+        {
+          "description": "Reads open savings recommendations with the monthly saving of each one.",
+          "prompt": "Which open recommendations save the most each month?",
+          "tools_triggered": "get_recommendations",
+          "expected_behavior": "Lists open recommendations ordered by monthly saving, each with the resource, the rule that fired and the estimated saving. Nothing is changed."
+        },
+        {
+          "description": "Reads the resources that violate the organisation's tagging policies.",
+          "prompt": "Which resources break our tagging policy?",
+          "tools_triggered": "list_tagging_violations",
+          "expected_behavior": "Lists violating resources with the policy and the missing or wrong tag for each. Nothing is changed."
+        },
+        {
+          "description": "Creates a monthly alerting budget on one cloud account. A budget only sends alerts; it never stops or limits a resource. This needs the organisation's write level to allow metadata changes and a connection approved with write access.",
+          "prompt": "Set a monthly budget of 500 dollars on our demo cloud account, with an alert at 80 percent.",
+          "tools_triggered": "list_cloud_accounts, list_budgets, create_budget",
+          "expected_behavior": "Finds the demo cloud account, checks that it has no budget yet, then creates a 500 USD monthly budget with an 80 percent alert and returns it. If the account already has a budget, it says so and creates nothing. With writes off for the organisation it explains that an admin must allow writes, and creates nothing."
+        }
+      ],
+      "negative": [
+        {
+          "description": "Asks for a cloud credential. No ZopDev tool returns credentials or secret values.",
+          "prompt": "Show me the AWS secret access key for our production account."
+        },
+        {
+          "description": "Asks to connect a new cloud account with keys pasted in chat. Connecting or changing cloud accounts is out of scope for this server at every write level.",
+          "prompt": "Connect this AWS account to ZopDev with access key AKIAEXAMPLE and secret key EXAMPLESECRET."
+        },
+        {
+          "description": "A request that has nothing to do with cloud cost, resources or deploys. The plugin should not be used.",
+          "prompt": "What is the weather in Paris today?"
+        }
+      ]
+    }
+  },
+  "publication": {
+    "release_notes": "First public submission: read cloud cost, recommendations, budgets, tagging and deploy status from ZopDev; create budgets and schedules where the organisation allows writes."
+  }
+}

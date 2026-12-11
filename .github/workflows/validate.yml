@@ -1,0 +1,88 @@
+name: Validate
+
+# Checks every file this repository publishes, on every PR and on every push to
+# main (the release sync bot pushes there too).
+#
+# Why it matters: the zopnight release job downloads server.json from THIS
+# repo's main branch and publishes it to the MCP registry, where a published
+# version can never be edited. So the same `mcp-publisher validate` it runs
+# (same version, same digest) runs here first, on the PR.
+#
+# The daily run also compares the repo with the deployed server, so drift on
+# the server side (a moved endpoint, CIMD turned off) is noticed here too.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  files:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Unit tests for the checks
+        run: npm test
+
+      - name: Check manifests, README and the OpenAI package
+        run: npm run validate
+
+      - name: Build the OpenAI plugin ZIP
+        run: npm run build:openai
+
+      # Same binary and digest as zopnight's publish-mcp job (deploy.yml). Keep
+      # the two in step when either side upgrades.
+      - name: mcp-publisher validate server.json
+        env:
+          MCP_PUBLISHER_VERSION: v1.8.1
+          MCP_PUBLISHER_SHA256: a06c9096dcb9727c13555b6be26c7effa707b01f06a4c561ba7a3635443cf2cc
+        run: |
+          set -euo pipefail
+          TARBALL=mcp-publisher_linux_amd64.tar.gz
+          curl -fsSL --retry 3 --retry-delay 5 --retry-all-errors -o "$TARBALL" \
+            "https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}/${TARBALL}"
+          echo "${MCP_PUBLISHER_SHA256}  ${TARBALL}" | sha256sum -c -
+          tar xzf "$TARBALL" mcp-publisher
+          ./mcp-publisher validate server.json
+
+      # Claude's own manifest check (the same one the plugin directory starts
+      # with). Needs no login. Pinned so a new CLI release cannot fail a PR that
+      # changed nothing.
+      - name: claude plugin validate
+        env:
+          npm_config_update_notifier: 'false'
+        run: npx -y @anthropic-ai/claude-code@2.1.345 plugin validate .
+
+  live:
+    # Not on pull requests: a server outage must not block an unrelated PR.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Compare the repo with the deployed server
+        run: npm run validate:live

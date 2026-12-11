@@ -116,9 +116,10 @@ jobs:
           set -euo pipefail
           jq --arg v "$VERSION" '.version = $v' server.json > server.tmp
           mv server.tmp server.json
-          # The Claude Code and Codex plugin manifests carry the same version, so
-          # an installed plugin updates when the server does.
-          for f in .claude-plugin/plugin.json .codex-plugin/plugin.json; do
+          # The Claude Code, Codex and OpenAI plugin manifests carry the same
+          # version, so an installed plugin updates when the server does, and the
+          # OpenAI package gets the new version its next upload needs.
+          for f in .claude-plugin/plugin.json .codex-plugin/plugin.json openai/.codex-plugin/plugin.json; do
             jq --arg v "$VERSION" '.version = $v' "$f" > plugin.tmp
             mv plugin.tmp "$f"
           done
@@ -175,6 +176,14 @@ jobs:
           print(f"tool table updated: {total} tools ({read} read, {write} write)")
           PY
 
+      # Same checks a PR runs. A sync that would leave main broken stops here,
+      # before the push, instead of being found by the next release.
+      - name: Validate before committing
+        run: |
+          set -euo pipefail
+          npm test
+          npm run validate
+
       - name: Commit
         run: |
           set -euo pipefail
@@ -184,6 +193,47 @@ jobs:
           fi
           git config user.name  "zopdev-bot"
           git config user.email "noreply@zop.dev"
-          git add README.md server.json .claude-plugin/plugin.json .codex-plugin/plugin.json
+          git add README.md server.json .claude-plugin/plugin.json .codex-plugin/plugin.json openai/.codex-plugin/plugin.json
           git commit -m "chore: sync mcp-server ${VERSION}${SOURCE_SHA:+ (${SOURCE_SHA})}"
           git push
+
+      # One tag and one GitHub Release per server version, pointing at the
+      # commit that carries it, with the OpenAI plugin ZIP for that version
+      # attached (ready to upload at platform.openai.com/plugins).
+      #
+      # Idempotent: a version that already has a tag is left alone, so a re-run
+      # or a manual dispatch for an old version changes nothing. A manual
+      # dispatch for the current version backfills a missing release.
+      - name: Tag and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="v${VERSION}"
+          if git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null; then
+            echo "::notice::${TAG} already exists — no new release"
+            exit 0
+          fi
+
+          # Only a full commit hash goes into the notes; anything else in the
+          # payload is dropped rather than printed.
+          SOURCE_LINE=""
+          if [[ "${SOURCE_SHA}" =~ ^[0-9a-f]{40}$ ]]; then
+            SOURCE_LINE="Server build: zopnight commit ${SOURCE_SHA}."
+          fi
+          TOOLS=$(grep -m1 -E '^\| \*\*Tools\*\* \|' README.md | sed -E 's/^\| \*\*Tools\*\* \| *([^|]*)\|.*/\1/' | sed 's/ *$//')
+
+          npm run build:openai
+          ZIP="dist/zopdev-openai-${VERSION}.zip"
+
+          {
+            echo "ZopDev MCP server ${VERSION} is live at https://api.zop.dev/mcp-server."
+            echo
+            [[ -n "${TOOLS}" ]] && echo "Tools: ${TOOLS}." && echo
+            [[ -n "${SOURCE_LINE}" ]] && echo "${SOURCE_LINE}" && echo
+            echo "Attached: the OpenAI plugin package for this version (\`$(basename "$ZIP")\`)."
+          } > release-notes.md
+
+          git tag "${TAG}"
+          git push origin "refs/tags/${TAG}"
+          gh release create "${TAG}" "${ZIP}" --title "${TAG}" --notes-file release-notes.md --generate-notes --verify-tag
