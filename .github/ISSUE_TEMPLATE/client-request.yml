@@ -1,0 +1,23 @@
+name: Support another AI tool
+description: Ask for setup steps, a one-click link or a plugin manifest for an AI tool that is not covered yet.
+labels: [client-request]
+body:
+  - type: input
+    id: client
+    attributes:
+      label: AI tool
+      placeholder: e.g. Zed, Windsurf, Goose
+    validations:
+      required: true
+  - type: input
+    id: docs
+    attributes:
+      label: Link to the tool's own MCP setup docs
+      description: Steps must come from the tool's official documentation.
+  - type: textarea
+    id: why
+    attributes:
+      label: What you need
+      description: Setup steps, an install link, a plugin manifest, or something else.
+    validations:
+      required: true

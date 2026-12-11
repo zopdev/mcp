@@ -1,0 +1,53 @@
+name: Setup problem
+description: A setup step in this README does not work for your AI tool.
+labels: [setup]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never paste a token, an API key, a password or customer data here.** This issue is public.
+        For problems with your account, your data or your access, email support@zop.dev instead.
+  - type: dropdown
+    id: client
+    attributes:
+      label: AI tool
+      options:
+        - Claude Code
+        - Claude (claude.ai or Desktop)
+        - ChatGPT
+        - Codex
+        - Cursor
+        - VS Code / GitHub Copilot
+        - Gemini CLI
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: client-version
+    attributes:
+      label: Tool version
+      placeholder: e.g. Claude Code 2.1.345
+  - type: dropdown
+    id: auth
+    attributes:
+      label: How you connect
+      options:
+        - OAuth sign-in (browser)
+        - Personal access token
+        - Plugin (Claude Code or Codex marketplace)
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What you did
+      description: The README section you followed and the exact command or settings (remove any token).
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened
+      description: The error text or what the tool showed. Remove any token or customer data.
+    validations:
+      required: true
