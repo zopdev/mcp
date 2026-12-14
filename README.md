@@ -88,6 +88,12 @@ gemini mcp add --scope user --transport http zopdev https://api.zop.dev/mcp-serv
 ```
 Then start Gemini CLI and run `/mcp auth zopdev`.
 
+**Grok Build** (the `grok` CLI, version 1.0.112 or later)
+```bash
+grok mcp add --transport http zopdev https://api.zop.dev/mcp-server
+```
+Then start `grok`, open `/mcps`, select `zopdev` and press `i` to sign in.
+
 **ChatGPT**
 
 Open [chatgpt.com/plugins](https://chatgpt.com/plugins), select **+**, then **Add custom MCP server**.
@@ -128,8 +134,12 @@ then appears under **Connected Apps**, where you can revoke it at any time.
 
 ### As a plugin
 
-This repository is also a plugin marketplace for Claude Code and Codex. The plugin adds the same
-server and signs in through OAuth on first use.
+This repository is also a plugin marketplace for Claude Code and Codex, and a plugin for Grok Build.
+The plugin adds the same server and signs in through OAuth on first use.
+
+The plugin holds no code, hooks, skills or scripts. It adds one MCP server and calls one network
+endpoint, `https://api.zop.dev/mcp-server`. It needs no API key: you sign in with your ZopDev
+account in the browser, and the client stores the token.
 
 **Claude Code**
 ```
@@ -141,6 +151,11 @@ server and signs in through OAuth on first use.
 ```bash
 codex plugin marketplace add zopdev/mcp
 codex plugin add zopdev@zopdev
+```
+
+**Grok Build**
+```bash
+grok plugin install zopdev/mcp
 ```
 
 ### Personal access token — for CI, scripts and non-browser clients
