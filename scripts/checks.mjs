@@ -207,19 +207,6 @@ export function checkOpenAIManifest(m, { submission = false } = {}) {
   return p;
 }
 
-// Tool names in the test cases must be real tools. `known` is the set of tool
-// names the live server lists (or null to skip).
-export function checkTestCaseTools(m, known) {
-  if (!known) return [];
-  const p = [];
-  (m?.review?.test_cases?.positive ?? []).forEach((c, n) => {
-    for (const t of String(c?.tools_triggered ?? '').split(/[\s,]+/).filter(Boolean)) {
-      if (!known.has(t)) p.push(`openai: positive case ${n + 1} names unknown tool "${t}"`);
-    }
-  });
-  return p;
-}
-
 // A SKILL.md needs YAML front matter with name and description.
 export function checkSkill(file, text) {
   const m = /^---\n([\s\S]*?)\n---\n/.exec(text);

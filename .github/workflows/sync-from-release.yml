@@ -46,9 +46,12 @@ permissions:
 #
 # NOT a complete guarantee, and deliberately not claimed as one: GitHub keeps
 # only ONE pending run per concurrency group, so a burst of three or more
-# dispatches can still evict the middle one. Recovery is a manual
-# `workflow_dispatch` for the dropped version — which updates server.json but
-# not the tool table, so the table catches up on the next real release.
+# dispatches can still evict the middle one. A dropped middle version needs no
+# recovery: the newer version that did sync is what server.json should carry,
+# and a version older than main's is skipped anyway (see "Skip a version older
+# than main"). Only when the NEWEST version was dropped, re-run it with a manual
+# `workflow_dispatch` — that updates server.json but not the tool table, so the
+# table catches up on the next real release.
 concurrency:
   group: sync-main
   cancel-in-progress: false
@@ -111,7 +114,26 @@ jobs:
             fi
           fi
 
+      # A version older than the one main already carries (a late dispatch, or a
+      # manual re-run of a dropped middle version) would write the old version
+      # back over the newer one and tag and release it on today's commit, where
+      # GitHub can mark it Latest. Skip it, as a notice, not a failure. The same
+      # version is allowed through, so a missing release can be backfilled.
+      - name: Skip a version older than main
+        id: order
+        run: |
+          set -euo pipefail
+          CURRENT=$(jq -r '.version' server.json)
+          HIGHEST=$(printf '%s\n%s\n' "$CURRENT" "$VERSION" | sort -V | tail -1)
+          if [[ "$VERSION" != "$CURRENT" && "$HIGHEST" == "$CURRENT" ]]; then
+            echo "::notice::${VERSION} is older than ${CURRENT} on main — nothing to sync, tag or release"
+            echo "older=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "older=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Update the version in server.json and the plugin manifests
+        if: steps.order.outputs.older == 'false'
         run: |
           set -euo pipefail
           jq --arg v "$VERSION" '.version = $v' server.json > server.tmp
@@ -132,12 +154,12 @@ jobs:
       # there is nothing to write and leaving it untouched is correct. The step
       # below says so, because a silently skipped step reads like a bug.
       - name: Note that the tool table was left unchanged
-        if: env.TOOL_TABLE == ''
+        if: steps.order.outputs.older == 'false' && env.TOOL_TABLE == ''
         run: |
           echo "::notice::No tool_table in the payload (manual dispatch?) — server.json version updated, README tool table left unchanged."
 
       - name: Update the tool table in README
-        if: env.TOOL_TABLE != ''
+        if: steps.order.outputs.older == 'false' && env.TOOL_TABLE != ''
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -179,12 +201,14 @@ jobs:
       # Same checks a PR runs. A sync that would leave main broken stops here,
       # before the push, instead of being found by the next release.
       - name: Validate before committing
+        if: steps.order.outputs.older == 'false'
         run: |
           set -euo pipefail
           npm test
           npm run validate
 
       - name: Commit
+        if: steps.order.outputs.older == 'false'
         run: |
           set -euo pipefail
           if git diff --quiet; then
@@ -202,9 +226,11 @@ jobs:
       # attached (ready to upload at platform.openai.com/plugins).
       #
       # Idempotent: a version that already has a tag is left alone, so a re-run
-      # or a manual dispatch for an old version changes nothing. A manual
-      # dispatch for the current version backfills a missing release.
+      # changes nothing. A version older than main's never gets here (see "Skip
+      # a version older than main"). A manual dispatch for the current version
+      # backfills a missing release.
       - name: Tag and release
+        if: steps.order.outputs.older == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

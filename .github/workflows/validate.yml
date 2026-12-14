@@ -1,7 +1,9 @@
 name: Validate
 
 # Checks every file this repository publishes, on every PR and on every push to
-# main (the release sync bot pushes there too).
+# main by a person. The release sync bot's pushes do not start it: they use the
+# default GITHUB_TOKEN, whose pushes trigger no workflows. sync-from-release.yml
+# runs the same checks (npm test + npm run validate) itself before it commits.
 #
 # Why it matters: the zopnight release job downloads server.json from THIS
 # repo's main branch and publishes it to the MCP registry, where a published

@@ -193,14 +193,6 @@ test('checkOpenAIManifest: credentials in the package are refused', () => {
   has(c.checkOpenAIManifest(m), '"test_credentials" is rejected');
 });
 
-test('checkTestCaseTools: unknown tool names fail; null skips', () => {
-  const known = new Set(['list_organisations', 'get_cost_by_provider', 'get_recommendations', 'list_tagging_violations', 'list_cloud_accounts', 'list_budgets', 'create_budget']);
-  assert.deepEqual(c.checkTestCaseTools(openai, known), []);
-  assert.deepEqual(c.checkTestCaseTools(openai, null), []);
-  known.delete('create_budget');
-  has(c.checkTestCaseTools(openai, known), 'unknown tool "create_budget"');
-});
-
 test('checkSkill: front matter with name and description', () => {
   assert.deepEqual(c.checkSkill('s', '---\nname: a-b\ndescription: does x\n---\nbody'), []);
   has(c.checkSkill('s', 'no front matter'), 'YAML front matter');
