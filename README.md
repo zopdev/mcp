@@ -127,6 +127,8 @@ Enterprise/Edu on the web; on Pro they are limited to read and fetch.
 The `--transport http` flag on Claude Code and Gemini CLI is required — it selects Streamable HTTP
 transport. Without it, the tool treats the URL as a command to execute rather than a server to call.
 `--scope user` makes the server available in every project, not only the current folder.
+Grok Build needs neither flag: it detects HTTP from the URL and saves to user scope
+(`~/.grok/config.toml`) by default.
 
 On first use you are sent to a ZopDev consent screen listing the scopes requested (`mcp:read`,
 `mcp:write`) and the exact write tools each admits. Approve, and you are connected. The client
@@ -137,9 +139,13 @@ then appears under **Connected Apps**, where you can revoke it at any time.
 This repository is also a plugin marketplace for Claude Code and Codex, and a plugin for Grok Build.
 The plugin adds the same server and signs in through OAuth on first use.
 
-The plugin holds no code, hooks, skills or scripts. It adds one MCP server and calls one network
-endpoint, `https://api.zop.dev/mcp-server`. It needs no API key: you sign in with your ZopDev
-account in the browser, and the client stores the token.
+The plugin holds no code, hooks, skills or scripts. It adds one MCP server and talks to one host,
+`api.zop.dev`: the MCP server at `/mcp-server` plus the OAuth endpoints listed under
+[Standards](#standards). It needs no API key: you sign in with your ZopDev account in the browser,
+and the client stores the token.
+
+Grok Build has no manifest of its own here: it reads the Claude Code manifest
+(`.claude-plugin/plugin.json`) and `.mcp.json`.
 
 **Claude Code**
 ```
@@ -420,8 +426,9 @@ services to your clusters.
 For questions about your own organisation's data, cost figures or access, contact ZopDev support
 rather than opening a public issue.
 
-This repository contains documentation, the MCP registry manifest (`server.json`), and the Claude Code
-and Codex plugin manifests (`.claude-plugin/`, `.codex-plugin/`, `.mcp.json`, `.agents/plugins/`) only. The server itself is
+This repository contains documentation, the MCP registry manifest (`server.json`), and the Claude Code,
+Codex and Grok Build plugin manifests (`.claude-plugin/`, `.codex-plugin/`, `.mcp.json`, `.agents/plugins/`;
+Grok Build uses `.claude-plugin/` and `.mcp.json`) only. The server itself is
 hosted and remote; no source code is distributed here.
 
 Licensed under [Apache-2.0](LICENSE).
