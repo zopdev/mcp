@@ -50,6 +50,17 @@ Once it is on, most clients will sign you in — there is nothing to copy by han
 
 ## Install
 
+### One command, every AI tool on your computer
+
+```bash
+npx @zopdev/mcp add
+```
+
+It finds the AI tools you have installed (Claude Code, Cursor, VS Code, Codex, Gemini CLI, Windsurf,
+Zed, OpenCode, Goose, GitHub Copilot CLI and more), adds the server to each one, and starts each tool's
+own sign-in. `npx @zopdev/mcp status` shows where it is set up; `npx @zopdev/mcp remove` takes it out.
+Details: [cli/README.md](cli/README.md).
+
 ### OAuth — recommended, and no token to copy
 
 Any client that can open a browser discovers the sign-in flow by itself. Add the URL and approve
@@ -136,6 +147,13 @@ Create one under your profile → **[Developer Settings](https://zop.dev/zopnigh
 ```bash
 claude mcp add zopdev https://api.zop.dev/mcp-server -t http \
   -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+Or for every detected tool at once, with the token in an environment variable (never on the command line):
+
+```bash
+export ZOPDEV_MCP_TOKEN=YOUR_TOKEN
+npx @zopdev/mcp add --token-env ZOPDEV_MCP_TOKEN
 ```
 
 ```json

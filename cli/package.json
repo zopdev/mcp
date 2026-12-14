@@ -1,0 +1,44 @@
+{
+  "name": "@zopdev/mcp",
+  "version": "0.1.0",
+  "description": "Connect your AI tools (Claude Code, Cursor, VS Code, Codex, Gemini CLI and more) to the ZopDev MCP server in one command.",
+  "type": "module",
+  "bin": {
+    "zopdev-mcp": "bin/zopdev-mcp.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "add-mcp": "2.6.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zopdev/mcp.git",
+    "directory": "cli"
+  },
+  "homepage": "https://zop.dev/learn/mcp-server",
+  "bugs": {
+    "url": "https://github.com/zopdev/mcp/issues"
+  },
+  "license": "Apache-2.0",
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "mcp",
+    "zopdev",
+    "zopnight",
+    "claude",
+    "cursor",
+    "codex"
+  ]
+}
