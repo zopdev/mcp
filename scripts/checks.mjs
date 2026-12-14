@@ -130,6 +130,15 @@ export function checkCodexManifest(m) {
   return [];
 }
 
+// mcp.json (Cursor) must be an exact copy of .mcp.json (the other plugins).
+// A missing .mcp.json is already reported by its own read; only mcp.json's
+// absence is reported here.
+export function checkMcpCopy(rootMcp, cursorMcp) {
+  if (cursorMcp === null) return ['mcp.json: missing (Cursor reads it; it must be a copy of .mcp.json)'];
+  if (rootMcp !== null && rootMcp !== cursorMcp) return ['mcp.json: differs from .mcp.json; the two must be identical (Cursor reads mcp.json, the other plugins read .mcp.json)'];
+  return [];
+}
+
 export function checkPluginNames(manifests) {
   const p = [];
   for (const [file, m] of Object.entries(manifests)) {

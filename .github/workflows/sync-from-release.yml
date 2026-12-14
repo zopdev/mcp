@@ -150,10 +150,13 @@ jobs:
           set -euo pipefail
           jq --arg v "$VERSION" '.version = $v' server.json > server.tmp
           mv server.tmp server.json
-          # The Claude Code, Codex and OpenAI plugin manifests carry the same
-          # version, so an installed plugin updates when the server does, and the
-          # OpenAI package gets the new version its next upload needs.
-          for f in .claude-plugin/plugin.json .codex-plugin/plugin.json openai/.codex-plugin/plugin.json; do
+          # The Claude Code, Codex, Cursor and OpenAI plugin manifests carry the
+          # same version, so an installed plugin updates when the server does, and
+          # the OpenAI package gets the new version its next upload needs. Grok
+          # Build's catalog reads the version from .cursor-plugin/ before
+          # .claude-plugin/, so a stale Cursor manifest would also stop Grok's
+          # pin-bump PRs.
+          for f in .claude-plugin/plugin.json .codex-plugin/plugin.json .cursor-plugin/plugin.json openai/.codex-plugin/plugin.json; do
             jq --arg v "$VERSION" '.version = $v' "$f" > plugin.tmp
             mv plugin.tmp "$f"
           done
@@ -229,7 +232,7 @@ jobs:
           fi
           git config user.name  "zopdev-bot"
           git config user.email "noreply@zop.dev"
-          git add README.md server.json .claude-plugin/plugin.json .codex-plugin/plugin.json openai/.codex-plugin/plugin.json
+          git add README.md server.json .claude-plugin/plugin.json .codex-plugin/plugin.json .cursor-plugin/plugin.json openai/.codex-plugin/plugin.json
           git commit -m "chore: sync mcp-server ${VERSION}${SOURCE_COMMIT:+ (${SOURCE_COMMIT})}"
           git push
 

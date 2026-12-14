@@ -47,8 +47,8 @@ const editJson = (dir, rel, fn) => {
   writeFileSync(f, JSON.stringify(o, null, 2));
 };
 
-test('validate.mjs: a version change in any one of the 4 manifests fails', () => {
-  for (const rel of ['server.json', '.claude-plugin/plugin.json', '.codex-plugin/plugin.json', 'openai/.codex-plugin/plugin.json']) {
+test('validate.mjs: a version change in any one of the 5 manifests fails', () => {
+  for (const rel of ['server.json', '.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.cursor-plugin/plugin.json', 'openai/.codex-plugin/plugin.json']) {
     const r = validateCopy((d) => editJson(d, rel, (o) => { o.version = '9.9.9'; }));
     assert.equal(r.ok, false, `${rel}: expected a failure`);
     assert.match(r.out, /versions differ/, rel);
@@ -100,6 +100,24 @@ test('validate.mjs: a marketplace source that is missing, not a string or not on
 test('validate.mjs: a missing or broken manifest is reported, not read as empty', () => {
   fails(validateCopy((d) => rmSync(join(d, 'server.json'))), /::error::server\.json: missing/);
   fails(validateCopy((d) => writeFileSync(join(d, '.mcp.json'), '{')), /::error::\.mcp\.json: invalid JSON/);
+});
+
+test('validate.mjs: mcp.json must stay an exact copy of .mcp.json', () => {
+  fails(validateCopy((d) => editJson(d, 'mcp.json', (o) => { o.mcpServers.zopdev.url += '?x=1'; })), /::error::mcp\.json: differs from \.mcp\.json/);
+  fails(validateCopy((d) => writeFileSync(join(d, 'mcp.json'), readFileSync(join(d, '.mcp.json'), 'utf8') + '\n')), /mcp\.json: differs from \.mcp\.json/);
+  fails(validateCopy((d) => rmSync(join(d, 'mcp.json'))), /::error::mcp\.json: missing/);
+});
+
+test('validate.mjs: the Cursor manifest is named zopdev and its logo exists', () => {
+  fails(validateCopy((d) => editJson(d, '.cursor-plugin/plugin.json', (o) => { o.name = 'zop'; })), /::error::\.cursor-plugin\/plugin\.json: name must be "zopdev"/);
+  fails(validateCopy((d) => editJson(d, '.cursor-plugin/plugin.json', (o) => { o.logo = 'assets/nope.svg'; })), /\.cursor-plugin\/plugin\.json logo: "assets\/nope\.svg" does not exist/);
+});
+
+test('checkMcpCopy: identical passes; different or missing copy fails', () => {
+  assert.deepEqual(c.checkMcpCopy('{"a":1}', '{"a":1}'), []);
+  has(c.checkMcpCopy('{"a":1}', '{"a": 1}'), 'differs from .mcp.json');
+  has(c.checkMcpCopy('{"a":1}', null), 'mcp.json: missing');
+  assert.deepEqual(c.checkMcpCopy(null, '{"a":1}'), []);
 });
 
 test('validate.mjs: a missing README is reported, not a crash', () => {

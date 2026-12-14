@@ -32,6 +32,7 @@ const files = {
   claude: readJson('.claude-plugin/plugin.json'),
   claudeMarket: readJson('.claude-plugin/marketplace.json'),
   codex: readJson('.codex-plugin/plugin.json'),
+  cursor: readJson('.cursor-plugin/plugin.json'),
   agentsMarket: readJson('.agents/plugins/marketplace.json'),
   openai: readJson('openai/.codex-plugin/plugin.json'),
   openaiMcp: readJson('openai/.mcp.json'),
@@ -45,13 +46,27 @@ problems.push(...c.checkVersions({
   'server.json': files.server?.version,
   '.claude-plugin/plugin.json': files.claude?.version,
   '.codex-plugin/plugin.json': files.codex?.version,
+  '.cursor-plugin/plugin.json': files.cursor?.version,
   'openai/.codex-plugin/plugin.json': files.openai?.version,
 }));
 problems.push(...c.checkPluginNames({
   '.claude-plugin/plugin.json': files.claude,
   '.codex-plugin/plugin.json': files.codex,
+  '.cursor-plugin/plugin.json': files.cursor,
   'openai/.codex-plugin/plugin.json': files.openai,
 }));
+
+// Cursor reads mcp.json; Claude Code, Codex and Grok Build read .mcp.json.
+// They must be byte-for-byte identical (so the checks on .mcp.json cover both).
+// Read as text: a reformatted copy with the same JSON still counts as drift.
+function readText(rel) {
+  try {
+    return readFileSync(join(root, rel), 'utf8');
+  } catch {
+    return null;
+  }
+}
+problems.push(...c.checkMcpCopy(readText('.mcp.json'), readText('mcp.json')));
 
 // Paths the manifests point at must be strings and exist. A missing or
 // non-string value is reported, not skipped (and never reaches path.join,
@@ -61,6 +76,7 @@ function checkPath(label, base, rel) {
   else if (!existsSync(join(root, base, rel))) problems.push(`${label}: "${rel}" does not exist`);
 }
 checkPath('.codex-plugin/plugin.json mcpServers', '.', files.codex?.mcpServers);
+checkPath('.cursor-plugin/plugin.json logo', '.', files.cursor?.logo);
 checkPath('openai skills', 'openai', files.openai?.skills);
 checkPath('openai logo', 'openai', files.openai?.interface?.logo);
 checkPath('openai composerIcon', 'openai', files.openai?.interface?.composerIcon);

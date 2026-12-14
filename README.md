@@ -88,6 +88,12 @@ gemini mcp add --scope user --transport http zopdev https://api.zop.dev/mcp-serv
 ```
 Then start Gemini CLI and run `/mcp auth zopdev`.
 
+**Grok Build** (the `grok` CLI, version 1.0.112 or later)
+```bash
+grok mcp add --transport http zopdev https://api.zop.dev/mcp-server
+```
+Then start `grok`, open `/mcps`, select `zopdev` and press `i` to sign in.
+
 **ChatGPT**
 
 Open [chatgpt.com/plugins](https://chatgpt.com/plugins), select **+**, then **Add custom MCP server**.
@@ -121,6 +127,8 @@ Enterprise/Edu on the web; on Pro they are limited to read and fetch.
 The `--transport http` flag on Claude Code and Gemini CLI is required — it selects Streamable HTTP
 transport. Without it, the tool treats the URL as a command to execute rather than a server to call.
 `--scope user` makes the server available in every project, not only the current folder.
+Grok Build needs neither flag: it detects HTTP from the URL and saves to user scope
+(`~/.grok/config.toml`) by default.
 
 On first use you are sent to a ZopDev consent screen listing the scopes requested (`mcp:read`,
 `mcp:write`) and the exact write tools each admits. Approve, and you are connected. The client
@@ -128,8 +136,19 @@ then appears under **Connected Apps**, where you can revoke it at any time.
 
 ### As a plugin
 
-This repository is also a plugin marketplace for Claude Code and Codex. The plugin adds the same
-server and signs in through OAuth on first use.
+This repository is also a plugin marketplace for Claude Code and Codex, and a plugin for Grok Build.
+The plugin adds the same server and signs in through OAuth on first use.
+
+The plugin holds no code, hooks, skills or scripts. It adds one MCP server and talks to one host,
+`api.zop.dev`: the MCP server at `/mcp-server` plus the OAuth endpoints listed under
+[Standards](#standards). It needs no API key: you sign in with your ZopDev account in the browser,
+and the client stores the token.
+
+Grok Build has no manifest of its own here: it reads the Claude Code manifest
+(`.claude-plugin/plugin.json`) and `.mcp.json`. The Cursor plugin manifest
+(`.cursor-plugin/plugin.json`, with `mcp.json`) adds the same server for the Cursor Marketplace.
+`mcp.json` is a byte-for-byte copy of `.mcp.json`: change both files together. `npm run validate`
+fails if they differ, on every pull request and before every release sync.
 
 **Claude Code**
 ```
@@ -141,6 +160,11 @@ server and signs in through OAuth on first use.
 ```bash
 codex plugin marketplace add zopdev/mcp
 codex plugin add zopdev@zopdev
+```
+
+**Grok Build**
+```bash
+grok plugin install zopdev/mcp
 ```
 
 ### Personal access token — for CI, scripts and non-browser clients
@@ -405,8 +429,9 @@ services to your clusters.
 For questions about your own organisation's data, cost figures or access, contact ZopDev support
 rather than opening a public issue.
 
-This repository contains documentation, the MCP registry manifest (`server.json`), the Claude Code
-and Codex plugin manifests (`.claude-plugin/`, `.codex-plugin/`, `.mcp.json`, `.agents/plugins/`), the ChatGPT/Codex
+This repository contains documentation, the MCP registry manifest (`server.json`), the Claude Code,
+Codex, Cursor and Grok Build plugin manifests (`.claude-plugin/`, `.codex-plugin/`, `.cursor-plugin/`,
+`.mcp.json`, `mcp.json`, `.agents/plugins/`; Grok Build uses `.claude-plugin/` and `.mcp.json`), the ChatGPT/Codex
 directory package (`openai/`), and the checks that keep them in step with the server (`scripts/`). The server itself is
 hosted and remote; no server source code is distributed here. See [CONTRIBUTING.md](CONTRIBUTING.md) for what each
 file is and how to change it.
