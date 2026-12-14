@@ -73,10 +73,9 @@ jobs:
           set -euo pipefail
 
           # Bare semver only, and no leading zeros (semver §9 forbids them).
-          # The registry sorts semantically and marks an UNPARSEABLE version as
-          # "latest" regardless of order, so a malformed string here would
-          # outrank every real release — permanently, since published versions
-          # cannot be edited or deleted.
+          # The registry ranks a valid semver above any non-semver version, so a
+          # malformed string would not become "latest" — but it would still be
+          # published, and published versions can never be edited or deleted.
           #
           # No `>&2`: GitHub parses workflow commands from stdout only, so a
           # redirected ::error:: renders as plain log text instead of an

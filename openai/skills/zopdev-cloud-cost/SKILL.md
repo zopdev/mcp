@@ -15,7 +15,7 @@ Use the ZopDev tools to answer from the user's own ZopDev organisation. Do not g
 
 ## Answering
 
-- Spend: use the cost tools (for example `get_cost_overview`, `get_cost_by_provider`, `get_cost_trends`). Say the period and the currency the tool returns.
+- Spend: use the cost tools (for example `get_cost_overview`, `get_cost_trends`). Say the period and the currency the tool returns.
 - Waste and savings: use `get_recommendations`. Give the monthly saving and the evidence the tool returns for each one.
 - Budgets: use `list_budgets` and `get_budget_spend`. A budget only sends alerts. It never stops or limits a resource.
 - Tagging: use `list_tagging_violations`.

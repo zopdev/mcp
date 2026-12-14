@@ -64,7 +64,7 @@
         {
           "description": "Reads month-to-date cloud spend split by cloud provider for the demo organisation.",
           "prompt": "What is our month-to-date cloud spend, by provider?",
-          "tools_triggered": "get_cost_by_provider",
+          "tools_triggered": "get_cost_overview",
           "expected_behavior": "Shows a total and one amount per provider (for example AWS, Azure, GCP) in the organisation's currency, for the current month."
         },
         {

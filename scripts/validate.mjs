@@ -101,11 +101,12 @@ if (files.openai) {
   }
 }
 
-// Skills: at least one; each SKILL.md valid. OpenAI refuses a public package
-// with no skill (plugin_runtime_surface_missing).
+// Skills: at least one; each SKILL.md valid. OpenAI does not require a skill;
+// this repository does, so the package always teaches the model how to use
+// the tools, not only lists them.
 const skillsDir = join(root, 'openai', 'skills');
 const skills = existsSync(skillsDir) ? readdirSync(skillsDir).filter((d) => statSync(join(skillsDir, d)).isDirectory()) : [];
-if (skills.length === 0) problems.push('openai/skills: at least one skill is required for a public OpenAI submission');
+if (skills.length === 0) problems.push('openai/skills: at least one skill is required (a rule of this repository)');
 for (const s of skills) {
   const f = join(skillsDir, s, 'SKILL.md');
   if (!existsSync(f)) problems.push(`openai/skills/${s}: missing SKILL.md`);
