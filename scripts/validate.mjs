@@ -39,6 +39,7 @@ const files = {
 
 if (files.server) problems.push(...c.checkServerJson(files.server));
 if (files.mcp) problems.push(...c.checkRootMcpJson(files.mcp));
+if (files.codex) problems.push(...c.checkCodexManifest(files.codex));
 if (files.openaiMcp) problems.push(...c.checkOpenAIMcpJson(files.openaiMcp));
 problems.push(...c.checkVersions({
   'server.json': files.server?.version,
@@ -52,25 +53,29 @@ problems.push(...c.checkPluginNames({
   'openai/.codex-plugin/plugin.json': files.openai,
 }));
 
-// Paths the manifests point at must exist.
-const mustExist = [
-  ['.codex-plugin/plugin.json mcpServers', files.codex?.mcpServers],
-  ['openai skills', files.openai?.skills],
-  ['openai logo', files.openai?.interface?.logo],
-  ['openai composerIcon', files.openai?.interface?.composerIcon],
-];
-for (const [label, rel] of mustExist) {
-  const base = label.startsWith('openai') ? 'openai' : '.';
-  if (rel && !existsSync(join(root, base, rel))) problems.push(`${label}: "${rel}" does not exist`);
+// Paths the manifests point at must be strings and exist. A missing or
+// non-string value is reported, not skipped (and never reaches path.join,
+// which throws on a non-string).
+function checkPath(label, base, rel) {
+  if (typeof rel !== 'string' || !rel) problems.push(`${label}: path is missing or not a string`);
+  else if (!existsSync(join(root, base, rel))) problems.push(`${label}: "${rel}" does not exist`);
 }
-for (const p of files.claudeMarket?.plugins ?? []) {
-  if (!existsSync(join(root, p.source ?? ''))) problems.push(`.claude-plugin/marketplace.json: source "${p.source}" does not exist`);
-}
-for (const p of files.agentsMarket?.plugins ?? []) {
-  if (!existsSync(join(root, p.source?.path ?? ''))) problems.push(`.agents/plugins/marketplace.json: path "${p.source?.path}" does not exist`);
-}
+checkPath('.codex-plugin/plugin.json mcpServers', '.', files.codex?.mcpServers);
+checkPath('openai skills', 'openai', files.openai?.skills);
+checkPath('openai logo', 'openai', files.openai?.interface?.logo);
+checkPath('openai composerIcon', 'openai', files.openai?.interface?.composerIcon);
+for (const p of files.claudeMarket?.plugins ?? []) checkPath('.claude-plugin/marketplace.json source', '.', p.source);
+for (const p of files.agentsMarket?.plugins ?? []) checkPath('.agents/plugins/marketplace.json source.path', '.', p.source?.path);
 
-problems.push(...c.checkReadme(readFileSync(join(root, 'README.md'), 'utf8')));
+// Read like readJson: a missing README is a reported problem, not a crash
+// that hides the problems collected so far.
+let readme = null;
+try {
+  readme = readFileSync(join(root, 'README.md'), 'utf8');
+} catch (e) {
+  problems.push(`README.md: ${e.code === 'ENOENT' ? 'missing' : e.message}`);
+}
+if (readme !== null) problems.push(...c.checkReadme(readme));
 
 if (files.openai) {
   problems.push(...c.checkOpenAIManifest(files.openai, { submission: args.has('--submission') }));

@@ -26,13 +26,13 @@ test('the repository as committed passes every file check', () => {
 // Run validate.mjs on a copy of the repository after `breakIt(dir)` changes it,
 // so the wiring (which files are read, which flags pass through) is tested,
 // not only the check functions.
-function validateCopy(breakIt, flags = []) {
+function validateCopy(breakIt, flags = [], nodeArgs = () => []) {
   const dir = mkdtempSync(join(tmpdir(), 'zopdev-mcp-validate-'));
   try {
     cpSync(root, dir, { recursive: true, filter: (src) => !['.git', 'node_modules', 'dist'].includes(basename(src)) });
     breakIt(dir);
     try {
-      return { ok: true, out: execFileSync(process.execPath, [join(dir, 'scripts/validate.mjs'), ...flags], { encoding: 'utf8' }) };
+      return { ok: true, out: execFileSync(process.execPath, [...nodeArgs(dir), join(dir, 'scripts/validate.mjs'), ...flags], { encoding: 'utf8' }) };
     } catch (e) {
       return { ok: false, out: e.stdout };
     }
@@ -75,6 +75,43 @@ test('validate.mjs: a skills path outside the package fails', () => {
   const r = validateCopy((d) => editJson(d, 'openai/.codex-plugin/plugin.json', (o) => { o.skills = './../.claude/skills'; }));
   assert.equal(r.ok, false);
   assert.match(r.out, /skills must be "\.\/skills\/"/);
+});
+
+const fails = (r, re) => { assert.equal(r.ok, false, r.out); assert.match(r.out, re); };
+
+test('validate.mjs: a missing or broken icon fails', () => {
+  fails(validateCopy((d) => rmSync(join(d, 'openai/assets/logo.png'))), /openai logo: "\.\/assets\/logo\.png" does not exist/);
+  fails(validateCopy((d) => writeFileSync(join(d, 'openai/assets/logo.png'), '<svg/>')), /openai\/\.\/assets\/logo\.png: not a PNG/);
+});
+
+test('validate.mjs: a manifest path that is missing or not a string fails, with an ::error:: line', () => {
+  fails(validateCopy((d) => editJson(d, '.codex-plugin/plugin.json', (o) => { delete o.mcpServers; })), /::error::\.codex-plugin\/plugin\.json mcpServers: path is missing or not a string/);
+  fails(validateCopy((d) => editJson(d, '.codex-plugin/plugin.json', (o) => { o.mcpServers = { zopdev: {} }; })), /::error::\.codex-plugin\/plugin\.json mcpServers: path is missing or not a string/);
+  fails(validateCopy((d) => editJson(d, '.codex-plugin/plugin.json', (o) => { o.mcpServers = './other.json'; })), /mcpServers must be "\.\/\.mcp\.json"/);
+});
+
+test('validate.mjs: a marketplace source that is missing, not a string or not on disk fails', () => {
+  fails(validateCopy((d) => editJson(d, '.claude-plugin/marketplace.json', (o) => { delete o.plugins[0].source; })), /::error::\.claude-plugin\/marketplace\.json source: path is missing or not a string/);
+  fails(validateCopy((d) => editJson(d, '.claude-plugin/marketplace.json', (o) => { o.plugins[0].source = './nope'; })), /marketplace\.json source: "\.\/nope" does not exist/);
+  fails(validateCopy((d) => editJson(d, '.agents/plugins/marketplace.json', (o) => { delete o.plugins[0].source.path; })), /::error::\.agents\/plugins\/marketplace\.json source\.path: path is missing or not a string/);
+  fails(validateCopy((d) => editJson(d, '.agents/plugins/marketplace.json', (o) => { o.plugins[0].source = './'; })), /\.agents\/plugins\/marketplace\.json source\.path: path is missing or not a string/);
+});
+
+test('validate.mjs: a missing README is reported, not a crash', () => {
+  fails(validateCopy((d) => rmSync(join(d, 'README.md'))), /::error::README\.md: missing/);
+});
+
+// --live with fetch replaced (node --import), so no network is needed.
+const stubFetch = (body) => (dir) => {
+  const f = join(dir, 'fetch-stub.mjs');
+  writeFileSync(f, `globalThis.fetch = async (url) => { ${body} };`);
+  return ['--import', `file://${f}`];
+};
+
+test('validate.mjs --live: a fetch error and drifted metadata are reported', () => {
+  fails(validateCopy(() => {}, ['--live'], stubFetch("throw new Error('getaddrinfo ENOTFOUND api.zop.dev');")), /::error::live: getaddrinfo ENOTFOUND/);
+  fails(validateCopy(() => {}, ['--live'], stubFetch("return { ok: false, status: 503, json: async () => ({}) };")), /::error::live: .* HTTP 503/);
+  fails(validateCopy(() => {}, ['--live'], stubFetch("return { ok: true, json: async () => ({ resource: 'https://x/mcp', authorization_endpoint: 'x' }) };")), /live: protected-resource "resource" is https:\/\/x\/mcp/);
 });
 
 test('checkVersions: equal bare semver passes; drift and bad semver fail', () => {
@@ -176,6 +213,14 @@ test('checkOpenAIManifest: listing limits are enforced at their exact boundaries
   const ok = clone(openai);
   ok.interface.displayName = 'x'.repeat(30);
   ok.interface.shortDescription = 'y'.repeat(30);
+  ok.interface.longDescription = 'z'.repeat(4000);
+  ok.interface.developerName = 'd'.repeat(80);
+  ok.description = 'e'.repeat(4000);
+  ok.interface.defaultPrompt = ['p'.repeat(128)];
+  ok.interface.capabilities = ['c'.repeat(120)];
+  ok.author = { name: 'n'.repeat(120), email: `${'m'.repeat(312)}@zop.dev`, url: `https://zop.dev/${'u'.repeat(2032)}` };
+  ok.homepage = `https://zop.dev/${'h'.repeat(2032)}`;
+  ok.interface.supportURL = `https://zop.dev/${'s'.repeat(1008)}`;
   assert.deepEqual(c.checkOpenAIManifest(ok), []);
 
   const m = clone(openai);
@@ -183,13 +228,21 @@ test('checkOpenAIManifest: listing limits are enforced at their exact boundaries
   m.interface.shortDescription = 'y'.repeat(31);
   m.interface.longDescription = 'z'.repeat(4001);
   m.interface.developerName = 'd'.repeat(81);
-  m.description = 'e'.repeat(1025);
+  m.description = 'e'.repeat(4001);
+  m.author = { name: 'n'.repeat(121), email: `${'m'.repeat(313)}@zop.dev`, url: `https://zop.dev/${'u'.repeat(2033)}` };
+  m.homepage = `https://zop.dev/${'h'.repeat(2033)}`;
+  m.interface.supportURL = `https://zop.dev/${'s'.repeat(1009)}`;
   const p = c.checkOpenAIManifest(m);
   has(p, 'displayName is 31 characters, limit 30');
   has(p, 'shortDescription is 31');
   has(p, 'longDescription is 4001');
   has(p, 'developerName is 81');
-  has(p, 'description is 1025');
+  has(p, 'description is 4001');
+  has(p, 'author.name is 121 characters, limit 120');
+  has(p, 'author.email is 321 characters, limit 320');
+  has(p, 'author.url is 2049 characters, limit 2048');
+  has(p, 'homepage is 2049 characters, limit 2048');
+  has(p, 'interface.supportURL is 1025 characters, limit 1024');
 });
 
 test('checkOpenAIManifest: required fields and URLs', () => {
@@ -273,6 +326,42 @@ test('checkOpenAIManifest: keywords, capabilities, author.url and prompt types',
   bad.interface.capabilities = ['', 'two\nlines', 'x'.repeat(121), 7];
   p = c.checkOpenAIManifest(bad);
   for (const n of [1, 2, 3, 4]) has(p, `capability ${n} must be one line, 1-120 characters`);
+});
+
+test('checkOpenAIManifest: homepage must be HTTPS when set', () => {
+  const m = clone(openai);
+  m.homepage = 'http://zop.dev';
+  has(c.checkOpenAIManifest(m), 'homepage must be HTTPS');
+  delete m.homepage;
+  assert.deepEqual(c.checkOpenAIManifest(m), []);
+});
+
+test('checkCodexManifest: mcpServers is pinned to ./.mcp.json', () => {
+  assert.deepEqual(c.checkCodexManifest(json('.codex-plugin/plugin.json')), []);
+  has(c.checkCodexManifest({ mcpServers: './x.json' }), 'mcpServers must be "./.mcp.json"');
+  has(c.checkCodexManifest({}), 'mcpServers must be "./.mcp.json"');
+});
+
+test('mcp.json server entries: only known keys are allowed (fail closed)', () => {
+  const r = clone(rootMcp);
+  r.mcpServers.zopdev.bearer_token_env_var = 'ZOPDEV_TOKEN';
+  r.mcpServers.zopdev.http_headers = { Authorization: 'x' };
+  let p = c.checkRootMcpJson(r);
+  has(p, '.mcp.json: unknown key "bearer_token_env_var"');
+  has(p, '.mcp.json: unknown key "http_headers"');
+
+  const o = clone(openaiMcp);
+  o.mcpServers.zopdev.env_http_headers = { Authorization: 'TOKEN' };
+  o.mcpServers.zopdev.extensions.other = {};
+  o.mcpServers.zopdev.extensions['com.openai'].apiKey = 'x';
+  p = c.checkOpenAIMcpJson(o);
+  has(p, 'openai/.mcp.json: unknown key "env_http_headers"');
+  has(p, 'openai/.mcp.json: unknown key "extensions.other"');
+  has(p, 'openai/.mcp.json: unknown key "extensions.com.openai.apiKey"');
+
+  const t = clone(openaiMcp);
+  t.mcpServers.zopdev.type = 'http';
+  assert.deepEqual(c.checkOpenAIMcpJson(t), []);
 });
 
 test('checkOpenAIManifest: package paths stay inside openai/', () => {

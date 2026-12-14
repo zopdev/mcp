@@ -21,6 +21,12 @@ const PLUGIN_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 const isHttps = (u) => typeof u === 'string' && /^https:\/\/[^\s@]+$/.test(u);
 const str = (v) => typeof v === 'string' && v.trim() !== '';
+// Keys of obj outside the allow-list, as problems. Missing obj = none.
+function unknownKeys(file, obj, allowed, prefix = '') {
+  if (!obj || typeof obj !== 'object') return [];
+  return Object.keys(obj).filter((k) => !allowed.includes(k)).map((k) => `${file}: unknown key "${prefix}${k}" on the zopdev server entry`);
+}
+
 // A ./ path with no .. segment, so it cannot point outside openai/ (the ZIP root).
 const insidePackage = (v) => str(v) && v.startsWith('./') && !v.split(/[\\/]/).includes('..');
 
@@ -71,6 +77,7 @@ export function checkRootMcpJson(m) {
     return p;
   }
   const s = m.mcpServers[SERVER_KEY];
+  p.push(...unknownKeys('.mcp.json', s, ['type', 'url']));
   if (s.type !== 'http') p.push(`.mcp.json: type must be "http", got "${s.type}"`);
   if (s.url !== ENDPOINT) p.push(`.mcp.json: url must be ${ENDPOINT}, got ${s.url}`);
   if (s.headers && Object.keys(s.headers).length) p.push('.mcp.json: must not carry headers');
@@ -85,6 +92,11 @@ export function checkOpenAIMcpJson(m) {
     return p;
   }
   const s = m.mcpServers[SERVER_KEY];
+  // Allow-list, so a credential in any other key (Codex config has
+  // bearer_token_env_var, http_headers, env_http_headers) fails closed.
+  p.push(...unknownKeys('openai/.mcp.json', s, ['url', 'type', 'extensions']));
+  p.push(...unknownKeys('openai/.mcp.json', s.extensions, ['com.openai'], 'extensions.'));
+  p.push(...unknownKeys('openai/.mcp.json', s.extensions?.['com.openai'], ['auth'], 'extensions.com.openai.'));
   // The full tool list: OpenAI guideline 6.2.b refuses a generic executor
   // (zop_search + zop_read), which is what the default URL may serve.
   if (s.url !== OPENAI_ENDPOINT) p.push(`openai/.mcp.json: url must be ${OPENAI_ENDPOINT}, got ${s.url}`);
@@ -107,6 +119,12 @@ export function checkOpenAIMcpJson(m) {
 }
 
 // --- Claude / Codex plugin manifests ----------------------------------------
+
+// The Codex plugin at the repo root attaches the server through this file.
+export function checkCodexManifest(m) {
+  if (m?.mcpServers !== './.mcp.json') return ['.codex-plugin/plugin.json: mcpServers must be "./.mcp.json"'];
+  return [];
+}
 
 export function checkPluginNames(manifests) {
   const p = [];
@@ -143,9 +161,17 @@ export function checkOpenAIManifest(m, { submission = false } = {}) {
   };
 
   if (!PLUGIN_NAME.test(m?.name ?? '') || m.name.length > 64) p.push(`${f}: name "${m?.name}" must be lowercase letters, digits and single hyphens, at most 64`);
-  max('description', m?.description, 1024);
-  if (!str(m?.author?.name)) p.push(`${f}: author.name is required`);
-  if (m?.author?.url && !isHttps(m.author.url)) p.push(`${f}: author.url must be HTTPS`);
+  // Optional fields: checked only when set.
+  const upTo = (label, v, n) => {
+    if (typeof v === 'string' && [...v].length > n) p.push(`${f}: ${label} is ${[...v].length} characters, limit ${n}`);
+  };
+  max('description', m?.description, 4000);
+  max('author.name', m?.author?.name, 120);
+  upTo('author.email', m?.author?.email, 320);
+  if (m?.author?.url !== undefined && !isHttps(m.author.url)) p.push(`${f}: author.url must be HTTPS`);
+  upTo('author.url', m?.author?.url, 2048);
+  if (m?.homepage !== undefined && !isHttps(m.homepage)) p.push(`${f}: homepage must be HTTPS`);
+  upTo('homepage', m?.homepage, 2048);
   if (m?.mcpServers !== './.mcp.json') p.push(`${f}: mcpServers must be "./.mcp.json"`);
   // Pinned like mcpServers: the ZIP holds only openai/, and validate.mjs checks
   // the skills in openai/skills, so any other value ships a path that is not there.
@@ -168,6 +194,7 @@ export function checkOpenAIManifest(m, { submission = false } = {}) {
   }
   for (const k of ['websiteURL', 'supportURL', 'privacyPolicyURL', 'termsOfServiceURL']) {
     if (!isHttps(i[k])) p.push(`${f}: interface.${k} must be an HTTPS URL (required for MCP review)`);
+    upTo(`interface.${k}`, i[k], 1024);
   }
   const prompts = i.defaultPrompt === undefined ? [] : [].concat(i.defaultPrompt);
   if (prompts.length > 3) p.push(`${f}: at most 3 defaultPrompt entries`);
