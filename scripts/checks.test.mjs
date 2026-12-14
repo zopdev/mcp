@@ -97,6 +97,11 @@ test('validate.mjs: a marketplace source that is missing, not a string or not on
   fails(validateCopy((d) => editJson(d, '.agents/plugins/marketplace.json', (o) => { o.plugins[0].source = './'; })), /\.agents\/plugins\/marketplace\.json source\.path: path is missing or not a string/);
 });
 
+test('validate.mjs: a missing or broken manifest is reported, not read as empty', () => {
+  fails(validateCopy((d) => rmSync(join(d, 'server.json'))), /::error::server\.json: missing/);
+  fails(validateCopy((d) => writeFileSync(join(d, '.mcp.json'), '{')), /::error::\.mcp\.json: invalid JSON/);
+});
+
 test('validate.mjs: a missing README is reported, not a crash', () => {
   fails(validateCopy((d) => rmSync(join(d, 'README.md'))), /::error::README\.md: missing/);
 });
@@ -132,6 +137,15 @@ test('checkServerJson: an Authorization header fails (clients would prompt for i
   const s = clone(server);
   s.remotes[0].headers = [{ name: 'Authorization', isSecret: true, description: 'Bearer token' }];
   has(c.checkServerJson(s), 'headers must be empty');
+});
+
+test('checkServerJson: a remote accepts only type, url and headers', () => {
+  const s = clone(server);
+  s.remotes[0].variables = { token: { isSecret: true } };
+  s.remotes[0].apiKey = 'x';
+  const p = c.checkServerJson(s);
+  has(p, 'server.json: unknown key "remotes[0].variables"');
+  has(p, 'server.json: unknown key "remotes[0].apiKey"');
 });
 
 test('checkServerJson: wrong url, wrong transport and extra remotes fail', () => {
@@ -358,6 +372,13 @@ test('mcp.json server entries: only known keys are allowed (fail closed)', () =>
   has(p, 'openai/.mcp.json: unknown key "env_http_headers"');
   has(p, 'openai/.mcp.json: unknown key "extensions.other"');
   has(p, 'openai/.mcp.json: unknown key "extensions.com.openai.apiKey"');
+
+  const a = clone(openaiMcp);
+  a.mcpServers.zopdev.extensions['com.openai'].auth.clientSecret = 'x';
+  a.mcpServers.zopdev.extensions['com.openai'].auth.bearer_token = 'y';
+  p = c.checkOpenAIMcpJson(a);
+  has(p, 'openai/.mcp.json: unknown key "extensions.com.openai.auth.clientSecret"');
+  has(p, 'openai/.mcp.json: unknown key "extensions.com.openai.auth.bearer_token"');
 
   const t = clone(openaiMcp);
   t.mcpServers.zopdev.type = 'http';

@@ -55,6 +55,7 @@ export function checkServerJson(s) {
   if (s?.name !== REGISTRY_NAME) p.push(`server.json: name must stay "${REGISTRY_NAME}", got "${s?.name}"`);
   const remotes = Array.isArray(s?.remotes) ? s.remotes : [];
   if (remotes.length !== 1) p.push(`server.json: expected exactly 1 remote, got ${remotes.length}`);
+  remotes.forEach((r, n) => p.push(...unknownKeys('server.json', r, ['type', 'url', 'headers'], `remotes[${n}].`)));
   for (const r of remotes) {
     if (r.type !== 'streamable-http') p.push(`server.json: remote type must be "streamable-http", got "${r.type}"`);
     if (r.url !== ENDPOINT) p.push(`server.json: remote url must be ${ENDPOINT}, got ${r.url}`);
@@ -108,6 +109,9 @@ export function checkOpenAIMcpJson(m) {
     p.push('openai/.mcp.json: extensions["com.openai"].auth is required');
     return p;
   }
+  // Only the fields this package uses. OpenAI documents more optional ones
+  // (resource, baseScopes, oidc*); add one here on purpose when it is needed.
+  p.push(...unknownKeys('openai/.mcp.json', auth, ['type', 'authorizationUrl', 'tokenUrl', 'client'], 'extensions.com.openai.auth.'));
   if (auth.type !== 'oauth') p.push(`openai/.mcp.json: auth.type must be "oauth", got "${auth.type}"`);
   if (auth.authorizationUrl !== AUTHORIZATION_URL) p.push(`openai/.mcp.json: authorizationUrl must be ${AUTHORIZATION_URL}`);
   if (auth.tokenUrl !== TOKEN_URL) p.push(`openai/.mcp.json: tokenUrl must be ${TOKEN_URL}`);
