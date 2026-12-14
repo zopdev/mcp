@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, cpSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { basename } from 'node:path';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
@@ -19,6 +21,60 @@ const openaiMcp = json('openai/.mcp.json');
 test('the repository as committed passes every file check', () => {
   const out = execFileSync(process.execPath, [join(root, 'scripts/validate.mjs')], { encoding: 'utf8' });
   assert.match(out, /OK: all checks passed/);
+});
+
+// Run validate.mjs on a copy of the repository after `breakIt(dir)` changes it,
+// so the wiring (which files are read, which flags pass through) is tested,
+// not only the check functions.
+function validateCopy(breakIt, flags = []) {
+  const dir = mkdtempSync(join(tmpdir(), 'zopdev-mcp-validate-'));
+  try {
+    cpSync(root, dir, { recursive: true, filter: (src) => !['.git', 'node_modules', 'dist'].includes(basename(src)) });
+    breakIt(dir);
+    try {
+      return { ok: true, out: execFileSync(process.execPath, [join(dir, 'scripts/validate.mjs'), ...flags], { encoding: 'utf8' }) };
+    } catch (e) {
+      return { ok: false, out: e.stdout };
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+const editJson = (dir, rel, fn) => {
+  const f = join(dir, rel);
+  const o = JSON.parse(readFileSync(f, 'utf8'));
+  fn(o);
+  writeFileSync(f, JSON.stringify(o, null, 2));
+};
+
+test('validate.mjs: a version change in any one of the 4 manifests fails', () => {
+  for (const rel of ['server.json', '.claude-plugin/plugin.json', '.codex-plugin/plugin.json', 'openai/.codex-plugin/plugin.json']) {
+    const r = validateCopy((d) => editJson(d, rel, (o) => { o.version = '9.9.9'; }));
+    assert.equal(r.ok, false, `${rel}: expected a failure`);
+    assert.match(r.out, /versions differ/, rel);
+    assert.match(r.out, new RegExp(rel.replace(/[.]/g, '\\.')), rel);
+  }
+});
+
+test('validate.mjs: --submission is passed through to the OpenAI checks', () => {
+  const r = validateCopy(() => {}, ['--submission']);
+  assert.equal(r.ok, false);
+  assert.match(r.out, /demo_recording_url/);
+});
+
+test('validate.mjs: a missing skills folder or SKILL.md fails', () => {
+  let r = validateCopy((d) => rmSync(join(d, 'openai/skills'), { recursive: true }));
+  assert.equal(r.ok, false);
+  assert.match(r.out, /at least one skill is required/);
+  r = validateCopy((d) => rmSync(join(d, 'openai/skills/zopdev-cloud-cost/SKILL.md')));
+  assert.equal(r.ok, false);
+  assert.match(r.out, /missing SKILL\.md/);
+});
+
+test('validate.mjs: a skills path outside the package fails', () => {
+  const r = validateCopy((d) => editJson(d, 'openai/.codex-plugin/plugin.json', (o) => { o.skills = './../.claude/skills'; }));
+  assert.equal(r.ok, false);
+  assert.match(r.out, /skills must be "\.\/skills\/"/);
 });
 
 test('checkVersions: equal bare semver passes; drift and bad semver fail', () => {
@@ -187,10 +243,50 @@ test('checkOpenAIManifest: exactly 5 positive and 3 negative cases, with their f
   has(p, 'negative case 1 needs prompt');
 });
 
-test('checkOpenAIManifest: credentials in the package are refused', () => {
+test('checkOpenAIManifest: credentials and reviewer notes in the package are refused', () => {
   const m = clone(openai);
   m.review.test_credentials = { user: 'x' };
-  has(c.checkOpenAIManifest(m), '"test_credentials" is rejected');
+  m.review.reviewer_instructions = 'log in as demo';
+  const p = c.checkOpenAIManifest(m);
+  has(p, '"test_credentials" is rejected');
+  has(p, '"reviewer_instructions" is rejected');
+});
+
+test('checkOpenAIManifest: keywords, capabilities, author.url and prompt types', () => {
+  const ok = clone(openai);
+  ok.keywords = Array.from({ length: 25 }, (_, n) => `k${n}`);
+  ok.interface.capabilities = Array.from({ length: 20 }, (_, n) => `cap ${n}`);
+  assert.deepEqual(c.checkOpenAIManifest(ok), []);
+
+  const m = clone(openai);
+  m.keywords = Array.from({ length: 26 }, (_, n) => `k${n}`);
+  m.interface.capabilities = Array.from({ length: 21 }, (_, n) => `cap ${n}`);
+  m.author.url = 'http://zop.dev';
+  m.interface.defaultPrompt = [42];
+  let p = c.checkOpenAIManifest(m);
+  has(p, 'at most 25 keywords, got 26');
+  has(p, 'at most 20 capabilities');
+  has(p, 'author.url must be HTTPS');
+  has(p, 'defaultPrompt 1 must be 1-128 characters');
+
+  const bad = clone(openai);
+  bad.interface.capabilities = ['', 'two\nlines', 'x'.repeat(121), 7];
+  p = c.checkOpenAIManifest(bad);
+  for (const n of [1, 2, 3, 4]) has(p, `capability ${n} must be one line, 1-120 characters`);
+});
+
+test('checkOpenAIManifest: package paths stay inside openai/', () => {
+  const m = clone(openai);
+  m.skills = './../.claude/skills';
+  m.interface.logo = './../assets/logo.png';
+  m.interface.composerIcon = './assets/../../x.png';
+  let p = c.checkOpenAIManifest(m);
+  has(p, 'skills must be "./skills/"');
+  has(p, 'interface.logo must be a ./ path inside the package');
+  has(p, 'interface.composerIcon must be a ./ path inside the package');
+  delete m.skills;
+  p = c.checkOpenAIManifest(m);
+  has(p, 'skills must be "./skills/"');
 });
 
 test('checkSkill: front matter with name and description', () => {
@@ -199,6 +295,12 @@ test('checkSkill: front matter with name and description', () => {
   has(c.checkSkill('s', '---\ndescription: x\n---\n'), 'needs name');
   has(c.checkSkill('s', '---\nname: A B\ndescription: x\n---\n'), 'lowercase');
   has(c.checkSkill('s', '---\nname: a\n---\n'), 'needs description');
+});
+
+test('checkSkill: Windows line endings and a file that ends at the closing --- pass', () => {
+  assert.deepEqual(c.checkSkill('s', '---\r\nname: a-b\r\ndescription: does x\r\n---\r\nbody\r\n'), []);
+  assert.deepEqual(c.checkSkill('s', '---\nname: a-b\ndescription: does x\n---'), []);
+  has(c.checkSkill('s', '---\r\ndescription: x\r\n---\r\n'), 'needs name');
 });
 
 test('checkPng: real logo passes; non-square, tiny and non-PNG fail', () => {

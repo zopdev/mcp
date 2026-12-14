@@ -21,6 +21,8 @@ const PLUGIN_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 const isHttps = (u) => typeof u === 'string' && /^https:\/\/[^\s@]+$/.test(u);
 const str = (v) => typeof v === 'string' && v.trim() !== '';
+// A ./ path with no .. segment, so it cannot point outside openai/ (the ZIP root).
+const insidePackage = (v) => str(v) && v.startsWith('./') && !v.split(/[\\/]/).includes('..');
 
 // --- versions ---------------------------------------------------------------
 
@@ -145,6 +147,9 @@ export function checkOpenAIManifest(m, { submission = false } = {}) {
   if (!str(m?.author?.name)) p.push(`${f}: author.name is required`);
   if (m?.author?.url && !isHttps(m.author.url)) p.push(`${f}: author.url must be HTTPS`);
   if (m?.mcpServers !== './.mcp.json') p.push(`${f}: mcpServers must be "./.mcp.json"`);
+  // Pinned like mcpServers: the ZIP holds only openai/, and validate.mjs checks
+  // the skills in openai/skills, so any other value ships a path that is not there.
+  if (m?.skills !== './skills/') p.push(`${f}: skills must be "./skills/"`);
   if (Array.isArray(m?.keywords) && m.keywords.length > 25) p.push(`${f}: at most 25 keywords, got ${m.keywords.length}`);
 
   const i = m?.interface ?? {};
@@ -178,7 +183,7 @@ export function checkOpenAIManifest(m, { submission = false } = {}) {
     else if (contrast(i[k], bg) < 2) p.push(`${f}: interface.${k} needs 2:1 contrast against ${bg}, has ${contrast(i[k], bg).toFixed(2)}`);
   }
   for (const k of ['logo', 'composerIcon']) {
-    if (!str(i[k]) || !i[k].startsWith('./')) p.push(`${f}: interface.${k} must be a ./ path`);
+    if (!insidePackage(i[k])) p.push(`${f}: interface.${k} must be a ./ path inside the package`);
   }
 
   // Credentials and reviewer notes go in the dashboard, never in the ZIP.
@@ -209,7 +214,9 @@ export function checkOpenAIManifest(m, { submission = false } = {}) {
 
 // A SKILL.md needs YAML front matter with name and description.
 export function checkSkill(file, text) {
-  const m = /^---\n([\s\S]*?)\n---\n/.exec(text);
+  // \r?\n: a SKILL.md saved with Windows line endings is still valid. The
+  // closing --- may also be the last line of the file.
+  const m = /^---\r?\n([\s\S]*?)\r?\n---(\r?\n|$)/.exec(text);
   if (!m) return [`${file}: must start with YAML front matter between --- lines`];
   const p = [];
   const name = /^name:\s*(.+)$/m.exec(m[1])?.[1]?.trim();
