@@ -1,0 +1,32 @@
+{
+  "name": "zopdev",
+  "displayName": "ZopDev",
+  "version": "1.23.0",
+  "description": "Find cloud cost savings, rightsizing and idle resources, track spend and budgets, and review inventory, schedules and deploys across AWS, Azure and GCP through the hosted ZopDev MCP server. Read-only by default.",
+  "author": {
+    "name": "ZopDev"
+  },
+  "homepage": "https://zop.dev/learn/mcp-server",
+  "repository": "https://github.com/zopdev/mcp",
+  "license": "Apache-2.0",
+  "logo": "assets/logo.svg",
+  "keywords": [
+    "zopdev",
+    "zopnight",
+    "zopday",
+    "mcp",
+    "finops",
+    "cloud-cost",
+    "aws",
+    "azure",
+    "gcp"
+  ],
+  "category": "integrations",
+  "tags": [
+    "cloud",
+    "cost-optimization",
+    "savings",
+    "finops",
+    "infrastructure"
+  ]
+}
