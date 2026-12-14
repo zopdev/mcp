@@ -145,7 +145,10 @@ The plugin holds no code, hooks, skills or scripts. It adds one MCP server and t
 and the client stores the token.
 
 Grok Build has no manifest of its own here: it reads the Claude Code manifest
-(`.claude-plugin/plugin.json`) and `.mcp.json`.
+(`.claude-plugin/plugin.json`) and `.mcp.json`. The Cursor plugin manifest
+(`.cursor-plugin/plugin.json`, with `mcp.json`) adds the same server for the Cursor Marketplace.
+`mcp.json` is a byte-for-byte copy of `.mcp.json`: change both files together. The release sync
+fails if they differ.
 
 **Claude Code**
 ```
@@ -427,8 +430,8 @@ For questions about your own organisation's data, cost figures or access, contac
 rather than opening a public issue.
 
 This repository contains documentation, the MCP registry manifest (`server.json`), and the Claude Code,
-Codex and Grok Build plugin manifests (`.claude-plugin/`, `.codex-plugin/`, `.mcp.json`, `.agents/plugins/`;
-Grok Build uses `.claude-plugin/` and `.mcp.json`) only. The server itself is
+Codex, Cursor and Grok Build plugin manifests (`.claude-plugin/`, `.codex-plugin/`, `.cursor-plugin/`,
+`.mcp.json`, `mcp.json`, `.agents/plugins/`; Grok Build uses `.claude-plugin/` and `.mcp.json`) only. The server itself is
 hosted and remote; no source code is distributed here.
 
 Licensed under [Apache-2.0](LICENSE).

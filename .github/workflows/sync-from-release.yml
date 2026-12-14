@@ -116,9 +116,11 @@ jobs:
           set -euo pipefail
           jq --arg v "$VERSION" '.version = $v' server.json > server.tmp
           mv server.tmp server.json
-          # The Claude Code and Codex plugin manifests carry the same version, so
-          # an installed plugin updates when the server does.
-          for f in .claude-plugin/plugin.json .codex-plugin/plugin.json; do
+          # The Claude Code, Codex and Cursor plugin manifests carry the same version,
+          # so an installed plugin updates when the server does. Grok Build's catalog
+          # reads the version from .cursor-plugin/ before .claude-plugin/, so a stale
+          # Cursor manifest would also stop Grok's pin-bump PRs.
+          for f in .claude-plugin/plugin.json .codex-plugin/plugin.json .cursor-plugin/plugin.json; do
             jq --arg v "$VERSION" '.version = $v' "$f" > plugin.tmp
             mv plugin.tmp "$f"
           done
@@ -175,6 +177,16 @@ jobs:
           print(f"tool table updated: {total} tools ({read} read, {write} write)")
           PY
 
+      # Cursor reads mcp.json; Claude Code, Codex and Grok Build read .mcp.json.
+      # The two must stay byte-for-byte identical, or one set of clients quietly
+      # gets a stale server URL or auth. Fail the sync rather than ship drift.
+      - name: Check mcp.json matches .mcp.json
+        run: |
+          if ! cmp -s mcp.json .mcp.json; then
+            echo "::error::mcp.json and .mcp.json differ — they must be identical (Cursor reads mcp.json, the other plugins read .mcp.json)"
+            exit 1
+          fi
+
       - name: Commit
         run: |
           set -euo pipefail
@@ -184,6 +196,6 @@ jobs:
           fi
           git config user.name  "zopdev-bot"
           git config user.email "noreply@zop.dev"
-          git add README.md server.json .claude-plugin/plugin.json .codex-plugin/plugin.json
+          git add README.md server.json .claude-plugin/plugin.json .codex-plugin/plugin.json .cursor-plugin/plugin.json
           git commit -m "chore: sync mcp-server ${VERSION}${SOURCE_SHA:+ (${SOURCE_SHA})}"
           git push
