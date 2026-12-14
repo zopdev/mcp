@@ -147,6 +147,8 @@ and the client stores the token.
 Grok Build has no manifest of its own here: it reads the Claude Code manifest
 (`.claude-plugin/plugin.json`) and `.mcp.json`. The Cursor plugin manifest
 (`.cursor-plugin/plugin.json`, with `mcp.json`) adds the same server for the Cursor Marketplace.
+`mcp.json` is a byte-for-byte copy of `.mcp.json`: change both files together. The release sync
+fails if they differ.
 
 **Claude Code**
 ```
