@@ -16,17 +16,33 @@
     "zopday",
     "mcp",
     "finops",
-    "cloud-cost",
+    "cloud cost",
+    "cost optimization",
+    "cloud waste",
+    "rightsizing",
+    "idle resources",
+    "scheduling",
+    "budgets",
+    "kubernetes",
+    "ai gateway",
+    "llm cost",
+    "deployment",
+    "infrastructure",
+    "devops",
     "aws",
     "azure",
     "gcp"
   ],
   "category": "integrations",
   "tags": [
+    "mcp",
+    "finops",
     "cloud",
     "cost-optimization",
     "savings",
-    "finops",
-    "infrastructure"
+    "infrastructure",
+    "deployment",
+    "kubernetes",
+    "devops"
   ]
 }
