@@ -106,6 +106,35 @@ export function checkGeminiManifest(m) {
   return p;
 }
 
+// Antigravity reads mcp_config.json at the plugin root (it ignores .mcp.json).
+// Only the url: sign-in uses the server's OAuth discovery, so no oauth block,
+// client secret or header belongs here.
+export function checkAntigravityMcpConfig(m) {
+  const f = 'mcp_config.json';
+  const servers = Object.keys(m?.mcpServers ?? {});
+  if (servers.length !== 1 || servers[0] !== SERVER_KEY) return [`${f}: expected one server named "${SERVER_KEY}", got [${servers.join(', ')}]`];
+  const s = m.mcpServers[SERVER_KEY];
+  const p = unknownKeys(f, s, ['url']);
+  if (s?.url !== ENDPOINT) p.push(`${f}: url must be ${ENDPOINT}, got ${s?.url}`);
+  return p;
+}
+
+// .antigravity-plugin/plugin.json: the fields the Antigravity Marketplace
+// requires (name, displayName, description, version, logo, author) plus up to
+// 3 suggestedPrompts. Fail closed on any other key.
+export const ANTIGRAVITY_SCHEMA = 'https://antigravity.google/schemas/v1/plugin.json';
+export function checkAntigravityManifest(m) {
+  const f = '.antigravity-plugin/plugin.json';
+  const allowed = ['$schema', 'name', 'displayName', 'version', 'description', 'logo', 'suggestedPrompts', 'author', 'homepage', 'repository', 'license', 'keywords'];
+  const p = Object.keys(m ?? {}).filter((k) => !allowed.includes(k)).map((k) => `${f}: unknown top-level key "${k}"`);
+  if (m?.$schema !== ANTIGRAVITY_SCHEMA) p.push(`${f}: $schema must be ${ANTIGRAVITY_SCHEMA}`);
+  for (const k of ['displayName', 'description', 'logo']) if (!str(m?.[k])) p.push(`${f}: ${k} is required (the Marketplace shows it)`);
+  if (!str(m?.author?.name) || !isHttps(m?.author?.url)) p.push(`${f}: author needs a name and an https url`);
+  const prompts = m?.suggestedPrompts;
+  if (!Array.isArray(prompts) || prompts.length < 1 || prompts.length > 3 || !prompts.every(str)) p.push(`${f}: suggestedPrompts must be 1 to 3 strings`);
+  return p;
+}
+
 export function checkOpenAIMcpJson(m) {
   const p = [];
   const servers = Object.keys(m?.mcpServers ?? {});

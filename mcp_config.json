@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "zopdev": {
+      "url": "https://api.zop.dev/mcp-server"
+    }
+  }
+}

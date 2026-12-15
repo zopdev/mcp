@@ -1,0 +1,32 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "zopdev",
+  "displayName": "ZopDev",
+  "version": "1.23.0",
+  "description": "Provision infrastructure, deploy services, then cut cloud cost, control AI spend and govern it all across AWS, GCP, Azure and Kubernetes.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Which cloud accounts are connected in my ZopDev organisation?",
+    "Where can I cut cloud cost this month?",
+    "Which idle resources can I turn off safely?"
+  ],
+  "author": {
+    "name": "ZopDev",
+    "url": "https://zop.dev"
+  },
+  "homepage": "https://zop.dev/learn/mcp-server",
+  "repository": "https://github.com/zopdev/mcp",
+  "license": "Apache-2.0",
+  "keywords": [
+    "finops",
+    "cloud cost",
+    "cost optimization",
+    "idle resources",
+    "budgets",
+    "kubernetes",
+    "deployment",
+    "aws",
+    "azure",
+    "gcp"
+  ]
+}
