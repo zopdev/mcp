@@ -253,6 +253,58 @@ mcpServers:
 
 Omit `requestOptions` if you would rather sign in through OAuth.
 
+### Devin Desktop (formerly Windsurf) and Devin CLI
+
+Both read `~/.config/devin/mcp_config.json` (or `.devin/mcp_config.json` in a project). Add the
+server from the command line, which also starts the sign-in:
+
+```bash
+devin mcp add zopdev --url https://api.zop.dev/mcp-server -s user
+```
+
+Or write the file yourself and sign in on first use (or with `devin mcp login zopdev`):
+
+```json
+{
+  "mcpServers": {
+    "zopdev": {
+      "url": "https://api.zop.dev/mcp-server",
+      "transport": "http"
+    }
+  }
+}
+```
+
+In Devin Desktop the server then appears under **Customize → MCPs**; choose **Authenticate** if it
+shows "Needs authentication".
+
+### Zed
+
+**Settings → AI → MCP Servers → Add Server → Add Remote Server**, or add it to your settings file:
+
+```json
+{
+  "context_servers": {
+    "zopdev": {
+      "url": "https://api.zop.dev/mcp-server"
+    }
+  }
+}
+```
+
+With no `Authorization` header, Zed starts the OAuth sign-in. For a token instead, add
+`"headers": { "Authorization": "Bearer YOUR_TOKEN" }`.
+
+### OpenCode
+
+```bash
+opencode mcp add zopdev --url https://api.zop.dev/mcp-server
+opencode mcp auth zopdev
+```
+
+OpenCode uses OAuth for remote servers by default; `opencode mcp list` shows "needs
+authentication" until you sign in. You can also sign in from `/mcps` inside OpenCode.
+
 ### Other clients
 
 Any MCP client supporting a remote server and bearer-token auth works with the same URL.
