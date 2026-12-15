@@ -59,6 +59,7 @@ the consent screen; the client handles registration, PKCE and token refresh.
 
 [![Add to Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=zopdev&config=eyJ1cmwiOiJodHRwczovL2FwaS56b3AuZGV2L21jcC1zZXJ2ZXIifQ%3D%3D)
 [![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_Server-0098FF?style=flat-square&logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect/mcp/install?name=zopdev&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fapi.zop.dev%2Fmcp-server%22%7D)
+[![Add to Kiro](https://kiro.dev/images/add-to-kiro.svg)](https://kiro.dev/launch/mcp/add?name=zopdev&config=%7B%22url%22%3A%22https%3A%2F%2Fapi.zop.dev%2Fmcp-server%22%7D)
 
 **Claude Code** — adds the server for every project and opens the sign-in:
 ```bash
