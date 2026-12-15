@@ -2,8 +2,8 @@
 
 # ZopDev MCP
 
-Cloud cost, inventory and governance on AWS, Azure and GCP — **read-only by default, with
-optional scoped writes.**
+Provision infrastructure, deploy services, then cut cloud cost, control AI spend and govern it all
+across AWS, GCP, Azure and Kubernetes.
 
 A hosted, remote Model Context Protocol server that gives an AI assistant grounded access to
 your ZopDev organisation's cloud estate: what is running, what it costs, what is wasted, what is
