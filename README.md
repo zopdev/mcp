@@ -178,8 +178,7 @@ Then start Gemini CLI and run `/mcp auth zopdev`.
 
 **Antigravity CLI**
 ```bash
-git clone https://github.com/zopdev/mcp zopdev-mcp
-agy plugin install ./zopdev-mcp
+agy plugin install https://github.com/zopdev/mcp
 ```
 Then start `agy`, open `/plugin`, expand **zopdev** and choose **Sign in**.
 
