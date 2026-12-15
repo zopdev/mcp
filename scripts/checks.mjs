@@ -85,6 +85,27 @@ export function checkRootMcpJson(m) {
   return p;
 }
 
+// Gemini CLI reads gemini-extension.json at the repo root. Same server and
+// endpoint as .mcp.json, in Gemini's own shape: httpUrl (Streamable HTTP) and
+// OAuth discovery turned on. Fail closed on any other key, as the other files do.
+export function checkGeminiManifest(m) {
+  const f = 'gemini-extension.json';
+  const p = [];
+  p.push(...Object.keys(m ?? {}).filter((k) => !['name', 'version', 'description', 'mcpServers'].includes(k)).map((k) => `${f}: unknown top-level key "${k}"`));
+  if (!str(m?.description)) p.push(`${f}: description is required (the extension gallery shows it)`);
+  const servers = Object.keys(m?.mcpServers ?? {});
+  if (servers.length !== 1 || servers[0] !== SERVER_KEY) {
+    p.push(`${f}: expected one server named "${SERVER_KEY}", got [${servers.join(', ')}]`);
+    return p;
+  }
+  const s = m.mcpServers[SERVER_KEY];
+  p.push(...unknownKeys(f, s, ['httpUrl', 'oauth']));
+  if (s?.httpUrl !== ENDPOINT) p.push(`${f}: httpUrl must be ${ENDPOINT}, got ${s?.httpUrl}`);
+  p.push(...unknownKeys(f, s?.oauth, ['enabled'], 'oauth.'));
+  if (s?.oauth?.enabled !== true) p.push(`${f}: oauth.enabled must be true`);
+  return p;
+}
+
 export function checkOpenAIMcpJson(m) {
   const p = [];
   const servers = Object.keys(m?.mcpServers ?? {});

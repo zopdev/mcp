@@ -13,6 +13,7 @@ This repository holds only the public pieces around it:
 | `server.json` | The [MCP Registry](https://registry.modelcontextprotocol.io) entry `dev.zop/zopdev-mcp` | People for the text; the release bot for `version` |
 | `.mcp.json`, `.claude-plugin/`, `.codex-plugin/`, `.agents/plugins/` | Claude Code and Codex plugin and marketplace files (Grok Build reads `.claude-plugin/` and `.mcp.json`) | People; the release bot for `version` |
 | `.cursor-plugin/`, `mcp.json` | The Cursor plugin. `mcp.json` is an exact copy of `.mcp.json`: change both together | People; the release bot for `version` |
+| `gemini-extension.json` | The Gemini CLI extension, listed in the [extension gallery](https://geminicli.com/extensions/browse/) through the `gemini-cli-extension` topic. Antigravity CLI reads this file too: `agy plugin install` converts it | People; the release bot for `version` |
 | `openai/` | The ChatGPT/Codex directory package (uploaded as a ZIP) | People; the release bot for `version` |
 | `scripts/`, `.github/workflows/validate.yml` | The checks every pull request runs | People |
 
