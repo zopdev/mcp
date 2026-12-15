@@ -4,12 +4,12 @@
     "name": "ZopDev",
     "url": "https://zop.dev"
   },
-  "description": "The ZopDev MCP server for Claude Code: cloud cost, governance and deploys on AWS, Azure and GCP.",
+  "description": "zopdev for Claude Code: provision infrastructure, deploy services, cut cloud cost and control AI spend.",
   "plugins": [
     {
       "name": "zopdev",
       "source": "./",
-      "description": "ZopNight cloud cost and governance plus ZopDay deploys on AWS, Azure and GCP, through the hosted ZopDev MCP server. Read-only by default.",
+      "description": "Provision infrastructure, deploy services, then cut cloud cost, control AI spend and govern it all across AWS, GCP, Azure and Kubernetes.",
       "category": "productivity"
     }
   ]

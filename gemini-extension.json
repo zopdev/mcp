@@ -1,7 +1,7 @@
 {
   "name": "zopdev",
   "version": "1.23.0",
-  "description": "Find cloud savings and idle resources, schedule non-prod off-hours, track budgets and AI spend, and deploy services on AWS, Azure, GCP and Kubernetes. Read-only by default.",
+  "description": "Provision infrastructure, deploy services, then cut cloud cost, control AI spend and govern it all across AWS, GCP, Azure and Kubernetes.",
   "mcpServers": {
     "zopdev": {
       "httpUrl": "https://api.zop.dev/mcp-server",

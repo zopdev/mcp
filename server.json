@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "dev.zop/zopdev-mcp",
   "title": "ZopDev MCP",
-  "description": "Cloud cost and governance (ZopNight) and deploys (ZopDay) on AWS/Azure/GCP. Read-only by default",
+  "description": "Provision infra, deploy apps, cut cloud cost and control AI spend on AWS, GCP, Azure and Kubernetes.",
   "version": "1.23.0",
   "websiteUrl": "https://zop.dev",
   "icons": [

@@ -1,7 +1,7 @@
 {
   "name": "zopdev",
   "version": "1.23.0",
-  "description": "ZopNight cloud cost and governance plus ZopDay deploys on AWS, Azure and GCP, through the hosted ZopDev MCP server. Read-only by default.",
+  "description": "Provision infrastructure, deploy services, then cut cloud cost, control AI spend and govern it all across AWS, GCP, Azure and Kubernetes.",
   "author": {
     "name": "ZopDev",
     "url": "https://zop.dev"
@@ -22,8 +22,8 @@
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "ZopDev",
-    "shortDescription": "Cloud cost, governance and deploys on AWS, Azure and GCP",
-    "longDescription": "ZopNight cloud cost and governance plus ZopDay deploys on AWS, Azure and GCP, through the hosted ZopDev MCP server. Read-only by default. Writes are opt-in per organisation and scoped per token.",
+    "shortDescription": "Provision, deploy, cut cloud cost and control AI spend",
+    "longDescription": "Connect your AI assistant to zopdev and manage your cloud through it, across AWS, GCP, Azure and Kubernetes. Provision the infrastructure you need, such as Kubernetes clusters, VM pools and managed databases, then deploy your services onto it from your Git provider, a container image or the app catalog, and redeploy or roll back when a release needs it. Once your services are running, keep their cost in check: see spend by account, team, tag and cluster, act on savings recommendations, clear out idle and oversized resources, and stop non-prod servers and clusters out of hours, with budgets and anomaly alerts that flag unexpected spend. Control AI spend the same way, with budgets and alerts on OpenAI, Anthropic, OpenRouter and AWS Bedrock through the AI Gateway. Manage custom policies for tagging, IaC and recommendations, along with teams, roles and audit logs, to keep everything governed.",
     "developerName": "ZopDev",
     "category": "Productivity",
     "capabilities": [
