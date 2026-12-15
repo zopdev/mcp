@@ -16,6 +16,8 @@ const has = (problems, text) => assert.ok(problems.some((p) => p.includes(text))
 const server = json('server.json');
 const rootMcp = json('.mcp.json');
 const gemini = json('gemini-extension.json');
+const agy = json('.antigravity-plugin/plugin.json');
+const agyMcp = json('mcp_config.json');
 const openai = json('openai/.codex-plugin/plugin.json');
 const openaiMcp = json('openai/.mcp.json');
 
@@ -48,8 +50,8 @@ const editJson = (dir, rel, fn) => {
   writeFileSync(f, JSON.stringify(o, null, 2));
 };
 
-test('validate.mjs: a version change in any one of the 6 manifests fails', () => {
-  for (const rel of ['server.json', '.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.cursor-plugin/plugin.json', 'gemini-extension.json', 'openai/.codex-plugin/plugin.json']) {
+test('validate.mjs: a version change in any one of the 7 manifests fails', () => {
+  for (const rel of ['server.json', '.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.cursor-plugin/plugin.json', 'gemini-extension.json', '.antigravity-plugin/plugin.json', 'openai/.codex-plugin/plugin.json']) {
     const r = validateCopy((d) => editJson(d, rel, (o) => { o.version = '9.9.9'; }));
     assert.equal(r.ok, false, `${rel}: expected a failure`);
     assert.match(r.out, /versions differ/, rel);
@@ -202,6 +204,36 @@ test('validate.mjs: a broken Gemini manifest is reported', () => {
   fails(validateCopy((d) => editJson(d, 'gemini-extension.json', (o) => { o.name = 'zop'; })), /::error::gemini-extension\.json: name must be "zopdev"/);
   fails(validateCopy((d) => editJson(d, 'gemini-extension.json', (o) => { o.mcpServers.zopdev.httpUrl = 'https://x'; })), /::error::gemini-extension\.json: httpUrl must be/);
   fails(validateCopy((d) => rmSync(join(d, 'gemini-extension.json'))), /::error::gemini-extension\.json: missing/);
+});
+
+test('checkAntigravityMcpConfig: real file passes; wrong name, url or extra keys fail', () => {
+  assert.deepEqual(c.checkAntigravityMcpConfig(agyMcp), []);
+  const z = agyMcp.mcpServers.zopdev;
+  has(c.checkAntigravityMcpConfig({ mcpServers: { zop: z } }), 'one server named "zopdev"');
+  has(c.checkAntigravityMcpConfig({ mcpServers: { zopdev: z, other: z } }), 'one server named "zopdev"');
+  has(c.checkAntigravityMcpConfig({ mcpServers: { zopdev: { url: c.OPENAI_ENDPOINT } } }), 'url must be');
+  has(c.checkAntigravityMcpConfig({ mcpServers: { zopdev: { ...z, headers: { Authorization: 'x' } } } }), 'unknown key "headers"');
+  has(c.checkAntigravityMcpConfig({ mcpServers: { zopdev: { ...z, type: 'http' } } }), 'unknown key "type"');
+});
+
+test('checkAntigravityManifest: real file passes; schema, required fields, author, prompts and extra keys checked', () => {
+  assert.deepEqual(c.checkAntigravityManifest(agy), []);
+  has(c.checkAntigravityManifest({ ...agy, $schema: 'https://x' }), '$schema must be');
+  for (const k of ['displayName', 'description', 'logo']) has(c.checkAntigravityManifest({ ...agy, [k]: ' ' }), `${k} is required`);
+  has(c.checkAntigravityManifest({ ...agy, author: { name: 'ZopDev', url: 'http://zop.dev' } }), 'author needs a name and an https url');
+  has(c.checkAntigravityManifest({ ...agy, author: { url: 'https://zop.dev' } }), 'author needs a name and an https url');
+  has(c.checkAntigravityManifest({ ...agy, suggestedPrompts: [] }), 'suggestedPrompts must be 1 to 3 strings');
+  has(c.checkAntigravityManifest({ ...agy, suggestedPrompts: ['a', 'b', 'c', 'd'] }), 'suggestedPrompts must be 1 to 3 strings');
+  has(c.checkAntigravityManifest({ ...agy, suggestedPrompts: ['a', 1] }), 'suggestedPrompts must be 1 to 3 strings');
+  has(c.checkAntigravityManifest({ ...agy, mcpServers: {} }), 'unknown top-level key "mcpServers"');
+});
+
+test('validate.mjs: a broken Antigravity manifest or mcp_config.json is reported', () => {
+  fails(validateCopy((d) => editJson(d, '.antigravity-plugin/plugin.json', (o) => { o.name = 'zop'; })), /::error::\.antigravity-plugin\/plugin\.json: name must be "zopdev"/);
+  fails(validateCopy((d) => editJson(d, '.antigravity-plugin/plugin.json', (o) => { o.logo = 'assets/nope.svg'; })), /\.antigravity-plugin\/plugin\.json logo: "assets\/nope\.svg" does not exist/);
+  fails(validateCopy((d) => editJson(d, 'mcp_config.json', (o) => { o.mcpServers.zopdev.url = 'https://x'; })), /::error::mcp_config\.json: url must be/);
+  fails(validateCopy((d) => rmSync(join(d, 'mcp_config.json'))), /::error::mcp_config\.json: missing/);
+  fails(validateCopy((d) => rmSync(join(d, '.antigravity-plugin'), { recursive: true })), /::error::\.antigravity-plugin\/plugin\.json: missing/);
 });
 
 test('checkOpenAIMcpJson: real file passes', () => assert.deepEqual(c.checkOpenAIMcpJson(openaiMcp), []));

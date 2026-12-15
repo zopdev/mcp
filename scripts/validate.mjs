@@ -34,6 +34,8 @@ const files = {
   codex: readJson('.codex-plugin/plugin.json'),
   cursor: readJson('.cursor-plugin/plugin.json'),
   gemini: readJson('gemini-extension.json'),
+  antigravity: readJson('.antigravity-plugin/plugin.json'),
+  antigravityMcp: readJson('mcp_config.json'),
   agentsMarket: readJson('.agents/plugins/marketplace.json'),
   openai: readJson('openai/.codex-plugin/plugin.json'),
   openaiMcp: readJson('openai/.mcp.json'),
@@ -43,6 +45,8 @@ if (files.server) problems.push(...c.checkServerJson(files.server));
 if (files.mcp) problems.push(...c.checkRootMcpJson(files.mcp));
 if (files.codex) problems.push(...c.checkCodexManifest(files.codex));
 if (files.gemini) problems.push(...c.checkGeminiManifest(files.gemini));
+if (files.antigravity) problems.push(...c.checkAntigravityManifest(files.antigravity));
+if (files.antigravityMcp) problems.push(...c.checkAntigravityMcpConfig(files.antigravityMcp));
 if (files.openaiMcp) problems.push(...c.checkOpenAIMcpJson(files.openaiMcp));
 problems.push(...c.checkVersions({
   'server.json': files.server?.version,
@@ -50,6 +54,7 @@ problems.push(...c.checkVersions({
   '.codex-plugin/plugin.json': files.codex?.version,
   '.cursor-plugin/plugin.json': files.cursor?.version,
   'gemini-extension.json': files.gemini?.version,
+  '.antigravity-plugin/plugin.json': files.antigravity?.version,
   'openai/.codex-plugin/plugin.json': files.openai?.version,
 }));
 problems.push(...c.checkPluginNames({
@@ -57,6 +62,7 @@ problems.push(...c.checkPluginNames({
   '.codex-plugin/plugin.json': files.codex,
   '.cursor-plugin/plugin.json': files.cursor,
   'gemini-extension.json': files.gemini,
+  '.antigravity-plugin/plugin.json': files.antigravity,
   'openai/.codex-plugin/plugin.json': files.openai,
 }));
 
@@ -81,6 +87,8 @@ function checkPath(label, base, rel) {
 }
 checkPath('.codex-plugin/plugin.json mcpServers', '.', files.codex?.mcpServers);
 checkPath('.cursor-plugin/plugin.json logo', '.', files.cursor?.logo);
+// Antigravity resolves the logo from the plugin root (the repo root), not from .antigravity-plugin/.
+checkPath('.antigravity-plugin/plugin.json logo', '.', files.antigravity?.logo);
 checkPath('openai skills', 'openai', files.openai?.skills);
 checkPath('openai logo', 'openai', files.openai?.interface?.logo);
 checkPath('openai composerIcon', 'openai', files.openai?.interface?.composerIcon);
