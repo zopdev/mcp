@@ -15,6 +15,7 @@ This repository holds only the public pieces around it:
 | `.cursor-plugin/`, `mcp.json` | The Cursor plugin. `mcp.json` is an exact copy of `.mcp.json`: change both together | People; the release bot for `version` |
 | `gemini-extension.json` | The Gemini CLI extension, listed in the [extension gallery](https://geminicli.com/extensions/browse/) through the `gemini-cli-extension` topic | People; the release bot for `version` |
 | `.antigravity-plugin/`, `mcp_config.json` | The Antigravity plugin, for the Antigravity Marketplace and `agy plugin install` | People; the release bot for `version` |
+| `llms-install.md`, `assets/logo-400.png` | Setup steps an AI agent such as Cline follows to install the server, and the 400×400 logo the [Cline MCP Marketplace](https://github.com/cline/mcp-marketplace) asks for | People |
 | `glama.json` | Ownership of the [Glama](https://glama.ai/mcp/servers/zopdev/mcp) listing: GitHub users in `maintainers` can claim and edit it | People |
 | `openai/` | The ChatGPT/Codex directory package (uploaded as a ZIP) | People; the release bot for `version` |
 | `scripts/`, `.github/workflows/validate.yml` | The checks every pull request runs | People |
