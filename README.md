@@ -152,6 +152,8 @@ Grok Build has no manifest of its own here: it reads the Claude Code manifest
 fails if they differ, on every pull request and before every release sync.
 The Gemini CLI extension is `gemini-extension.json` at the repository root: the same server, in
 Gemini's own format.
+Antigravity CLI has no manifest of its own here: `agy plugin install` reads `gemini-extension.json`
+and converts it.
 
 **Claude Code**
 ```
