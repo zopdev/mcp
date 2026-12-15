@@ -21,14 +21,7 @@
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://api.zop.dev/mcp-server",
-      "headers": [
-        {
-          "name": "Authorization",
-          "description": "Bearer token. Interactive clients obtain one automatically via OAuth 2.1 (no setup); CI and non-browser clients send a Zop personal access token.",
-          "isSecret": true
-        }
-      ]
+      "url": "https://api.zop.dev/mcp-server"
     }
   ]
 }

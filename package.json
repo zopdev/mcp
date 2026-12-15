@@ -1,0 +1,15 @@
+{
+  "name": "zopdev-mcp-repo",
+  "private": true,
+  "type": "module",
+  "description": "Checks and packaging for the ZopDev MCP listing files. No runtime code; no dependencies.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "validate:live": "node scripts/validate.mjs --live",
+    "test": "node --test scripts/*.test.mjs",
+    "build:openai": "node scripts/build-openai-zip.mjs"
+  }
+}

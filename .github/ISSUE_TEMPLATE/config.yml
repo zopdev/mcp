@@ -1,0 +1,10 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Problem with the hosted server, sign-in, data or access
+    url: https://zop.dev/contact
+    about: >-
+      Contact ZopDev support (support@zop.dev). Public issues here are for this repository's setup guide and listing files,
+      and nobody should paste account details into them.
+  - name: ZopDev documentation
+    url: https://zop.dev/docs/zopnight/integrations/mcp
+    about: Per-client setup guides and the full MCP reference.

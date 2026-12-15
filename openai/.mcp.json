@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "zopdev": {
+      "url": "https://api.zop.dev/mcp-server?codemode=false",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://api.zop.dev/oauth/authorize",
+            "tokenUrl": "https://api.zop.dev/oauth/token",
+            "client": { "mode": "cimd" }
+          }
+        }
+      }
+    }
+  }
+}

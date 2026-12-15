@@ -46,9 +46,12 @@ permissions:
 #
 # NOT a complete guarantee, and deliberately not claimed as one: GitHub keeps
 # only ONE pending run per concurrency group, so a burst of three or more
-# dispatches can still evict the middle one. Recovery is a manual
-# `workflow_dispatch` for the dropped version — which updates server.json but
-# not the tool table, so the table catches up on the next real release.
+# dispatches can still evict the middle one. A dropped middle version needs no
+# recovery: the newer version that did sync is what server.json should carry,
+# and a version older than main's is skipped anyway (see "Skip a version older
+# than main"). Only when the NEWEST version was dropped, re-run it with a manual
+# `workflow_dispatch` — that updates server.json but not the tool table, so the
+# table catches up on the next real release.
 concurrency:
   group: sync-main
   cancel-in-progress: false
@@ -62,17 +65,17 @@ jobs:
       TOOL_TABLE: ${{ github.event.client_payload.tool_table }}
       SOURCE_SHA: ${{ github.event.client_payload.source_sha }}
     steps:
-      - uses: actions/checkout@v5
+      # Pinned to a commit, like validate.yml: this job holds a token that can push to main.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Validate the payload
         run: |
           set -euo pipefail
 
           # Bare semver only, and no leading zeros (semver §9 forbids them).
-          # The registry sorts semantically and marks an UNPARSEABLE version as
-          # "latest" regardless of order, so a malformed string here would
-          # outrank every real release — permanently, since published versions
-          # cannot be edited or deleted.
+          # The registry ranks a valid semver above any non-semver version, so a
+          # malformed string would not become "latest" — but it would still be
+          # published, and published versions can never be edited or deleted.
           #
           # No `>&2`: GitHub parses workflow commands from stdout only, so a
           # redirected ::error:: renders as plain log text instead of an
@@ -111,16 +114,48 @@ jobs:
             fi
           fi
 
+          # The source commit goes into the commit message on main and into the
+          # release notes. It is checked here, once, and later steps use only
+          # SOURCE_COMMIT: a full commit hash, or empty. A new name rather than
+          # overwriting SOURCE_SHA, which the job-level env already sets.
+          if [[ "${SOURCE_SHA}" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "SOURCE_COMMIT=${SOURCE_SHA}" >> "$GITHUB_ENV"
+          else
+            [[ -n "${SOURCE_SHA}" ]] && echo "::notice::source_sha is not a full commit hash — left out of the commit message and release notes"
+            echo "SOURCE_COMMIT=" >> "$GITHUB_ENV"
+          fi
+
+      # A version older than the one main already carries (a late dispatch, or a
+      # manual re-run of a dropped middle version) would write the old version
+      # back over the newer one and tag and release it on today's commit, where
+      # GitHub can mark it Latest. Skip it, as a notice, not a failure. The same
+      # version is allowed through, so a missing release can be backfilled.
+      - name: Skip a version older than main
+        id: order
+        run: |
+          set -euo pipefail
+          CURRENT=$(jq -r '.version' server.json)
+          HIGHEST=$(printf '%s\n%s\n' "$CURRENT" "$VERSION" | sort -V | tail -1)
+          if [[ "$VERSION" != "$CURRENT" && "$HIGHEST" == "$CURRENT" ]]; then
+            echo "::notice::${VERSION} is older than ${CURRENT} on main — nothing to sync, tag or release"
+            echo "older=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "older=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Update the version in server.json and the plugin manifests
+        if: steps.order.outputs.older == 'false'
         run: |
           set -euo pipefail
           jq --arg v "$VERSION" '.version = $v' server.json > server.tmp
           mv server.tmp server.json
-          # The Claude Code, Codex and Cursor plugin manifests carry the same version,
-          # so an installed plugin updates when the server does. Grok Build's catalog
-          # reads the version from .cursor-plugin/ before .claude-plugin/, so a stale
-          # Cursor manifest would also stop Grok's pin-bump PRs.
-          for f in .claude-plugin/plugin.json .codex-plugin/plugin.json .cursor-plugin/plugin.json; do
+          # The Claude Code, Codex, Cursor and OpenAI plugin manifests carry the
+          # same version, so an installed plugin updates when the server does, and
+          # the OpenAI package gets the new version its next upload needs. Grok
+          # Build's catalog reads the version from .cursor-plugin/ before
+          # .claude-plugin/, so a stale Cursor manifest would also stop Grok's
+          # pin-bump PRs.
+          for f in .claude-plugin/plugin.json .codex-plugin/plugin.json .cursor-plugin/plugin.json openai/.codex-plugin/plugin.json; do
             jq --arg v "$VERSION" '.version = $v' "$f" > plugin.tmp
             mv plugin.tmp "$f"
           done
@@ -133,12 +168,12 @@ jobs:
       # there is nothing to write and leaving it untouched is correct. The step
       # below says so, because a silently skipped step reads like a bug.
       - name: Note that the tool table was left unchanged
-        if: env.TOOL_TABLE == ''
+        if: steps.order.outputs.older == 'false' && env.TOOL_TABLE == ''
         run: |
           echo "::notice::No tool_table in the payload (manual dispatch?) — server.json version updated, README tool table left unchanged."
 
       - name: Update the tool table in README
-        if: env.TOOL_TABLE != ''
+        if: steps.order.outputs.older == 'false' && env.TOOL_TABLE != ''
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -177,17 +212,17 @@ jobs:
           print(f"tool table updated: {total} tools ({read} read, {write} write)")
           PY
 
-      # Cursor reads mcp.json; Claude Code, Codex and Grok Build read .mcp.json.
-      # The two must stay byte-for-byte identical, or one set of clients quietly
-      # gets a stale server URL or auth. Fail the sync rather than ship drift.
-      - name: Check mcp.json matches .mcp.json
+      # Same checks a PR runs. A sync that would leave main broken stops here,
+      # before the push, instead of being found by the next release.
+      - name: Validate before committing
+        if: steps.order.outputs.older == 'false'
         run: |
-          if ! cmp -s mcp.json .mcp.json; then
-            echo "::error::mcp.json and .mcp.json differ — they must be identical (Cursor reads mcp.json, the other plugins read .mcp.json)"
-            exit 1
-          fi
+          set -euo pipefail
+          npm test
+          npm run validate
 
       - name: Commit
+        if: steps.order.outputs.older == 'false'
         run: |
           set -euo pipefail
           if git diff --quiet; then
@@ -196,6 +231,64 @@ jobs:
           fi
           git config user.name  "zopdev-bot"
           git config user.email "noreply@zop.dev"
-          git add README.md server.json .claude-plugin/plugin.json .codex-plugin/plugin.json .cursor-plugin/plugin.json
-          git commit -m "chore: sync mcp-server ${VERSION}${SOURCE_SHA:+ (${SOURCE_SHA})}"
+          git add README.md server.json .claude-plugin/plugin.json .codex-plugin/plugin.json .cursor-plugin/plugin.json openai/.codex-plugin/plugin.json
+          git commit -m "chore: sync mcp-server ${VERSION}${SOURCE_COMMIT:+ (${SOURCE_COMMIT})}"
           git push
+
+      # One tag and one GitHub Release per server version, pointing at the
+      # commit that carries it, with the OpenAI plugin ZIP for that version
+      # attached (ready to upload at platform.openai.com/plugins).
+      #
+      # Idempotent, keyed on the release and its ZIP, not on the tag: a run that
+      # pushed the tag but failed to create the release (or to upload the ZIP)
+      # is finished by the next run, including a manual dispatch for the same
+      # version. A complete release is left alone. A version older than main's
+      # never gets here (see "Skip a version older than main").
+      - name: Tag and release
+        if: steps.order.outputs.older == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="v${VERSION}"
+          ZIP_NAME="zopdev-openai-${VERSION}.zip"
+
+          # `gh release view` fails for a missing release. For one that exists
+          # (a draft too: `gh release create` makes a draft first when it
+          # uploads a file, and a failed upload leaves it) it prints the draft
+          # flag, then one asset name per line.
+          if INFO=$(gh release view "${TAG}" --json isDraft,assets --jq '.isDraft, .assets[].name' 2>/dev/null); then
+            if ! tail -n +2 <<< "${INFO}" | grep -qxF "${ZIP_NAME}"; then
+              npm run build:openai
+              gh release upload "${TAG}" "dist/${ZIP_NAME}"
+              echo "::notice::${TAG} had no ${ZIP_NAME} — uploaded it"
+            fi
+            if [[ "$(head -n1 <<< "${INFO}")" == "true" ]]; then
+              gh release edit "${TAG}" --draft=false
+              echo "::notice::${TAG} was a draft — published it"
+            fi
+            echo "::notice::${TAG} is released with ${ZIP_NAME}"
+            exit 0
+          fi
+
+          # SOURCE_COMMIT is a full commit hash or empty (see "Validate the payload").
+          SOURCE_LINE="${SOURCE_COMMIT:+Server build: zopnight commit ${SOURCE_COMMIT}.}"
+          TOOLS=$(grep -m1 -E '^\| \*\*Tools\*\* \|' README.md | sed -E 's/^\| \*\*Tools\*\* \| *([^|]*)\|.*/\1/' | sed 's/ *$//')
+
+          npm run build:openai
+          ZIP="dist/${ZIP_NAME}"
+
+          {
+            echo "ZopDev MCP server ${VERSION} is live at https://api.zop.dev/mcp-server."
+            echo
+            [[ -n "${TOOLS}" ]] && echo "Tools: ${TOOLS}." && echo
+            [[ -n "${SOURCE_LINE}" ]] && echo "${SOURCE_LINE}" && echo
+            echo "Attached: the OpenAI plugin package for this version (\`$(basename "$ZIP")\`)."
+          } > release-notes.md
+
+          # A tag left by an earlier failed run is reused, not pushed again.
+          if ! git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null; then
+            git tag "${TAG}"
+            git push origin "refs/tags/${TAG}"
+          fi
+          gh release create "${TAG}" "${ZIP}" --title "${TAG}" --notes-file release-notes.md --generate-notes --verify-tag

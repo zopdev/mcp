@@ -19,5 +19,6 @@
     "gcp",
     "kubernetes",
     "deploy"
-  ]
+  ],
+  "privacyPolicyUrl": "https://zop.dev/legal/privacy-policy"
 }
