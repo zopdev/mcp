@@ -15,6 +15,7 @@ const has = (problems, text) => assert.ok(problems.some((p) => p.includes(text))
 
 const server = json('server.json');
 const rootMcp = json('.mcp.json');
+const gemini = json('gemini-extension.json');
 const openai = json('openai/.codex-plugin/plugin.json');
 const openaiMcp = json('openai/.mcp.json');
 
@@ -47,8 +48,8 @@ const editJson = (dir, rel, fn) => {
   writeFileSync(f, JSON.stringify(o, null, 2));
 };
 
-test('validate.mjs: a version change in any one of the 5 manifests fails', () => {
-  for (const rel of ['server.json', '.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.cursor-plugin/plugin.json', 'openai/.codex-plugin/plugin.json']) {
+test('validate.mjs: a version change in any one of the 6 manifests fails', () => {
+  for (const rel of ['server.json', '.claude-plugin/plugin.json', '.codex-plugin/plugin.json', '.cursor-plugin/plugin.json', 'gemini-extension.json', 'openai/.codex-plugin/plugin.json']) {
     const r = validateCopy((d) => editJson(d, rel, (o) => { o.version = '9.9.9'; }));
     assert.equal(r.ok, false, `${rel}: expected a failure`);
     assert.match(r.out, /versions differ/, rel);
@@ -182,6 +183,25 @@ test('checkRootMcpJson: real file passes; wrong name, url, type or headers fail'
   has(c.checkRootMcpJson({ mcpServers: { zopdev: { ...rootMcp.mcpServers.zopdev, url: c.OPENAI_ENDPOINT } } }), 'url must be');
   has(c.checkRootMcpJson({ mcpServers: { zopdev: { ...rootMcp.mcpServers.zopdev, type: 'sse' } } }), 'type must be "http"');
   has(c.checkRootMcpJson({ mcpServers: { zopdev: { ...rootMcp.mcpServers.zopdev, headers: { Authorization: 'x' } } } }), 'headers');
+});
+
+test('checkGeminiManifest: real file passes; wrong server, url, oauth or extra keys fail', () => {
+  assert.deepEqual(c.checkGeminiManifest(gemini), []);
+  const z = gemini.mcpServers.zopdev;
+  has(c.checkGeminiManifest({ ...gemini, mcpServers: { zop: z } }), 'one server named "zopdev"');
+  has(c.checkGeminiManifest({ ...gemini, mcpServers: { zopdev: { ...z, httpUrl: c.OPENAI_ENDPOINT } } }), 'httpUrl must be');
+  has(c.checkGeminiManifest({ ...gemini, mcpServers: { zopdev: { url: c.ENDPOINT, oauth: z.oauth } } }), 'unknown key "url"');
+  has(c.checkGeminiManifest({ ...gemini, mcpServers: { zopdev: { ...z, headers: { Authorization: 'x' } } } }), 'unknown key "headers"');
+  has(c.checkGeminiManifest({ ...gemini, mcpServers: { zopdev: { ...z, oauth: { enabled: false } } } }), 'oauth.enabled must be true');
+  has(c.checkGeminiManifest({ ...gemini, mcpServers: { zopdev: { ...z, oauth: { enabled: true, clientSecret: 'x' } } } }), 'unknown key "oauth.clientSecret"');
+  has(c.checkGeminiManifest({ ...gemini, excludeTools: ['x'] }), 'unknown top-level key "excludeTools"');
+  has(c.checkGeminiManifest({ ...gemini, description: ' ' }), 'description is required');
+});
+
+test('validate.mjs: a broken Gemini manifest is reported', () => {
+  fails(validateCopy((d) => editJson(d, 'gemini-extension.json', (o) => { o.name = 'zop'; })), /::error::gemini-extension\.json: name must be "zopdev"/);
+  fails(validateCopy((d) => editJson(d, 'gemini-extension.json', (o) => { o.mcpServers.zopdev.httpUrl = 'https://x'; })), /::error::gemini-extension\.json: httpUrl must be/);
+  fails(validateCopy((d) => rmSync(join(d, 'gemini-extension.json'))), /::error::gemini-extension\.json: missing/);
 });
 
 test('checkOpenAIMcpJson: real file passes', () => assert.deepEqual(c.checkOpenAIMcpJson(openaiMcp), []));

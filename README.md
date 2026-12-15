@@ -136,7 +136,8 @@ then appears under **Connected Apps**, where you can revoke it at any time.
 
 ### As a plugin
 
-This repository is also a plugin marketplace for Claude Code and Codex, and a plugin for Grok Build.
+This repository is also a plugin marketplace for Claude Code and Codex, a plugin for Grok Build and
+Cursor, and a Gemini CLI extension.
 The plugin adds the same server and signs in through OAuth on first use.
 
 The plugin holds no code, hooks, skills or scripts. It adds one MCP server and talks to one host,
@@ -149,6 +150,8 @@ Grok Build has no manifest of its own here: it reads the Claude Code manifest
 (`.cursor-plugin/plugin.json`, with `mcp.json`) adds the same server for the Cursor Marketplace.
 `mcp.json` is a byte-for-byte copy of `.mcp.json`: change both files together. `npm run validate`
 fails if they differ, on every pull request and before every release sync.
+The Gemini CLI extension is `gemini-extension.json` at the repository root: the same server, in
+Gemini's own format.
 
 **Claude Code**
 ```
@@ -166,6 +169,19 @@ codex plugin add zopdev@zopdev
 ```bash
 grok plugin install zopdev/mcp
 ```
+
+**Gemini CLI**
+```bash
+gemini extensions install https://github.com/zopdev/mcp
+```
+Then start Gemini CLI and run `/mcp auth zopdev`.
+
+**Antigravity CLI**
+```bash
+git clone https://github.com/zopdev/mcp zopdev-mcp
+agy plugin install ./zopdev-mcp
+```
+Then start `agy`, open `/plugin`, expand **zopdev** and choose **Sign in**.
 
 ### Personal access token — for CI, scripts and non-browser clients
 
@@ -431,7 +447,8 @@ rather than opening a public issue.
 
 This repository contains documentation, the MCP registry manifest (`server.json`), the Claude Code,
 Codex, Cursor and Grok Build plugin manifests (`.claude-plugin/`, `.codex-plugin/`, `.cursor-plugin/`,
-`.mcp.json`, `mcp.json`, `.agents/plugins/`; Grok Build uses `.claude-plugin/` and `.mcp.json`), the ChatGPT/Codex
+`.mcp.json`, `mcp.json`, `.agents/plugins/`; Grok Build uses `.claude-plugin/` and `.mcp.json`), the Gemini CLI
+extension manifest (`gemini-extension.json`), the ChatGPT/Codex
 directory package (`openai/`), and the checks that keep them in step with the server (`scripts/`). The server itself is
 hosted and remote; no server source code is distributed here. See [CONTRIBUTING.md](CONTRIBUTING.md) for what each
 file is and how to change it.

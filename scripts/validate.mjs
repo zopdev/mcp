@@ -33,6 +33,7 @@ const files = {
   claudeMarket: readJson('.claude-plugin/marketplace.json'),
   codex: readJson('.codex-plugin/plugin.json'),
   cursor: readJson('.cursor-plugin/plugin.json'),
+  gemini: readJson('gemini-extension.json'),
   agentsMarket: readJson('.agents/plugins/marketplace.json'),
   openai: readJson('openai/.codex-plugin/plugin.json'),
   openaiMcp: readJson('openai/.mcp.json'),
@@ -41,18 +42,21 @@ const files = {
 if (files.server) problems.push(...c.checkServerJson(files.server));
 if (files.mcp) problems.push(...c.checkRootMcpJson(files.mcp));
 if (files.codex) problems.push(...c.checkCodexManifest(files.codex));
+if (files.gemini) problems.push(...c.checkGeminiManifest(files.gemini));
 if (files.openaiMcp) problems.push(...c.checkOpenAIMcpJson(files.openaiMcp));
 problems.push(...c.checkVersions({
   'server.json': files.server?.version,
   '.claude-plugin/plugin.json': files.claude?.version,
   '.codex-plugin/plugin.json': files.codex?.version,
   '.cursor-plugin/plugin.json': files.cursor?.version,
+  'gemini-extension.json': files.gemini?.version,
   'openai/.codex-plugin/plugin.json': files.openai?.version,
 }));
 problems.push(...c.checkPluginNames({
   '.claude-plugin/plugin.json': files.claude,
   '.codex-plugin/plugin.json': files.codex,
   '.cursor-plugin/plugin.json': files.cursor,
+  'gemini-extension.json': files.gemini,
   'openai/.codex-plugin/plugin.json': files.openai,
 }));
 
