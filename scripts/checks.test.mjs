@@ -289,7 +289,7 @@ test('checkOpenAIManifest: real manifest passes outside submission mode', () => 
 test('checkOpenAIManifest: submission mode requires the demo video', () => {
   has(c.checkOpenAIManifest(openai, { submission: true }), 'demo_recording_url');
   const m = clone(openai);
-  m.review.demo_recording_url = 'https://example.com/demo';
+  m.extensions['com.openai'].review.demo_recording_url = 'https://example.com/demo';
   assert.deepEqual(c.checkOpenAIManifest(m, { submission: true }), []);
 });
 
@@ -369,10 +369,10 @@ test('checkOpenAIManifest: brand colours need 2:1 contrast', () => {
 
 test('checkOpenAIManifest: exactly 5 positive and 3 negative cases, with their fields', () => {
   const m = clone(openai);
-  m.review.test_cases.positive.pop();
-  m.review.test_cases.negative.push({ description: 'd', prompt: 'p' });
-  m.review.test_cases.positive[0].tools_triggered = '';
-  m.review.test_cases.negative[0].prompt = '';
+  m.extensions['com.openai'].review.test_cases.positive.pop();
+  m.extensions['com.openai'].review.test_cases.negative.push({ description: 'd', prompt: 'p' });
+  m.extensions['com.openai'].review.test_cases.positive[0].tools_triggered = '';
+  m.extensions['com.openai'].review.test_cases.negative[0].prompt = '';
   const p = c.checkOpenAIManifest(m);
   has(p, 'exactly 5 positive');
   has(p, 'exactly 3 negative');
@@ -380,10 +380,21 @@ test('checkOpenAIManifest: exactly 5 positive and 3 negative cases, with their f
   has(p, 'negative case 1 needs prompt');
 });
 
+test('checkOpenAIManifest: review and publication at the top level are refused', () => {
+  const m = clone(openai);
+  m.review = m.extensions['com.openai'].review;
+  m.publication = m.extensions['com.openai'].publication;
+  delete m.extensions;
+  const p = c.checkOpenAIManifest(m);
+  has(p, 'review must be under extensions["com.openai"]');
+  has(p, 'publication must be under extensions["com.openai"]');
+  has(p, 'exactly 5 positive');
+});
+
 test('checkOpenAIManifest: credentials and reviewer notes in the package are refused', () => {
   const m = clone(openai);
-  m.review.test_credentials = { user: 'x' };
-  m.review.reviewer_instructions = 'log in as demo';
+  m.extensions['com.openai'].review.test_credentials = { user: 'x' };
+  m.extensions['com.openai'].review.reviewer_instructions = 'log in as demo';
   const p = c.checkOpenAIManifest(m);
   has(p, '"test_credentials" is rejected');
   has(p, '"reviewer_instructions" is rejected');

@@ -281,7 +281,13 @@ export function checkOpenAIManifest(m, { submission = false } = {}) {
     if (JSON.stringify(m ?? {}).includes(`"${k}"`)) p.push(`${f}: "${k}" is rejected in the package; enter it in the dashboard`);
   }
 
-  const tc = m?.review?.test_cases ?? {};
+  // OpenAI reads review and publication only under extensions["com.openai"],
+  // in both package formats; at the top level they are not imported.
+  for (const k of ['review', 'publication']) {
+    if (m?.[k] !== undefined) p.push(`${f}: ${k} must be under extensions["com.openai"], not at the top level`);
+  }
+  const oa = m?.extensions?.['com.openai'] ?? {};
+  const tc = oa.review?.test_cases ?? {};
   const pos = tc.positive ?? [];
   const neg = tc.negative ?? [];
   if (pos.length !== 5) p.push(`${f}: initial MCP review needs exactly 5 positive test cases, got ${pos.length}`);
@@ -296,8 +302,8 @@ export function checkOpenAIManifest(m, { submission = false } = {}) {
     for (const k of ['description', 'prompt']) if (!str(c?.[k])) p.push(`${f}: negative case ${n + 1} needs ${k}`);
   });
 
-  if (submission && !isHttps(m?.review?.demo_recording_url)) {
-    p.push(`${f}: review.demo_recording_url (HTTPS video walkthrough) is required to submit`);
+  if (submission && !isHttps(oa.review?.demo_recording_url)) {
+    p.push(`${f}: extensions["com.openai"].review.demo_recording_url (HTTPS video walkthrough) is required to submit`);
   }
   return p;
 }
