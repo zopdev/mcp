@@ -6,9 +6,14 @@ export const DEFAULT_URL = 'https://api.zop.dev/mcp-server'
 
 const COMMANDS = new Set(['add', 'remove', 'status'])
 
-// Tools that install through their own CLI when it is on PATH: the CLI then owns
-// its config format and can start the sign-in itself.
-const CLI_OF = { 'claude-code': 'claude', codex: 'codex' }
+// Tools whose CLI starts the OAuth sign-in for a configured server: [cli, verb]
+// runs `<cli> mcp <verb> zopdev` and opens the browser on the consent page.
+const LOGIN_OF = {
+  'claude-code': ['claude', 'login'],
+  codex: ['codex', 'login'],
+  opencode: ['opencode', 'auth'],
+  'grok-build': ['grok', 'login'],
+}
 
 export function parseArgs(argv) {
   const out = { command: '', clients: [], url: DEFAULT_URL, tokenEnv: '', yes: false, login: true, help: false }
@@ -91,11 +96,13 @@ export function addStep(agentType, { url, token, tokenEnv, has }) {
 export function loginStep(agentType, { has, token, displayName = agentType }) {
   if (token) return null
 
-  const cli = CLI_OF[agentType]
-  if (cli) {
-    if (has(cli)) return { kind: 'exec', cmd: cli, args: ['mcp', 'login', SERVER_NAME] }
+  const login = LOGIN_OF[agentType]
+  if (login) {
+    const [cli, verb] = login
+    const args = ['mcp', verb, SERVER_NAME]
+    if (has(cli)) return { kind: 'exec', cmd: cli, args }
 
-    return { kind: 'hint', text: `Run: ${cli} mcp login ${SERVER_NAME}` }
+    return { kind: 'hint', text: `Run: ${cli} ${args.join(' ')}` }
   }
 
   if (agentType === 'gemini-cli') return { kind: 'hint', text: `Start Gemini CLI and run: /mcp auth ${SERVER_NAME}` }

@@ -101,9 +101,25 @@ test('loginStep: Claude Code and Codex run their login command', () => {
   })
 })
 
+test('loginStep: OpenCode and Grok Build run their sign-in command', () => {
+  assert.deepEqual(loginStep('opencode', { has: () => true }), {
+    kind: 'exec', cmd: 'opencode', args: ['mcp', 'auth', SERVER_NAME],
+  })
+  assert.deepEqual(loginStep('grok-build', { has: () => true }), {
+    kind: 'exec', cmd: 'grok', args: ['mcp', 'login', SERVER_NAME],
+  })
+})
+
 test('loginStep: missing CLI gives a hint instead of running it', () => {
   assert.equal(loginStep('codex', { has: () => false }).kind, 'hint')
   assert.match(loginStep('claude-code', { has: () => false }).text, /claude mcp login zopdev/)
+  assert.match(loginStep('opencode', { has: () => false }).text, /opencode mcp auth zopdev/)
+  assert.match(loginStep('grok-build', { has: () => false }).text, /grok mcp login zopdev/)
+})
+
+test('loginStep: no sign-in command for OpenCode or Grok Build with a token', () => {
+  assert.equal(loginStep('opencode', { has: () => true, token: 't' }), null)
+  assert.equal(loginStep('grok-build', { has: () => true, token: 't' }), null)
 })
 
 test('loginStep: Gemini signs in inside a session', () => {

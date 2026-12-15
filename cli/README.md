@@ -34,8 +34,10 @@ screen in your browser. No token to copy.
 |---|---|---|
 | Claude Code | `claude mcp add --transport http --scope user zopdev <url>` | `claude mcp login zopdev` runs for you |
 | Codex | `~/.codex/config.toml` | `codex mcp login zopdev` runs for you |
+| OpenCode | `~/.config/opencode/opencode.jsonc` | `opencode mcp auth zopdev` runs for you |
+| Grok Build | `~/.grok/config.toml` | `grok mcp login zopdev` runs for you |
 | Gemini CLI | `~/.gemini/settings.json` | Start Gemini CLI and run `/mcp auth zopdev` |
-| Cursor, VS Code, Windsurf, Zed, OpenCode, Goose, GitHub Copilot CLI, and others | the tool's MCP config file | The tool asks you to sign in the first time it uses `zopdev` |
+| Cursor, VS Code, Windsurf, Zed, Goose, GitHub Copilot CLI, and others | the tool's MCP config file | The tool asks you to sign in the first time it uses `zopdev` |
 
 Claude (claude.ai and Claude Desktop) adds remote servers as a connector, not from a file:
 **Settings → Connectors → Add custom connector**, URL `https://api.zop.dev/mcp-server`.
