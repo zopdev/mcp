@@ -1,7 +1,7 @@
 {
   "name": "zopdev",
   "version": "1.23.0",
-  "description": "Cut cloud cost and ship to your own cloud: find idle resources and savings, schedule non-prod off-hours, track spend, budgets and AI gateway costs, and provision infrastructure and deploy services across AWS, Azure, GCP and Kubernetes. Read-only by default.",
+  "description": "Find cloud savings and idle resources, schedule non-prod off-hours, track budgets and AI spend, and deploy services on AWS, Azure, GCP and Kubernetes. Read-only by default.",
   "mcpServers": {
     "zopdev": {
       "httpUrl": "https://api.zop.dev/mcp-server",
