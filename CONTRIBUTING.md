@@ -15,6 +15,8 @@ This repository holds only the public pieces around it:
 | `.cursor-plugin/`, `mcp.json` | The Cursor plugin. `mcp.json` is an exact copy of `.mcp.json`: change both together | People; the release bot for `version` |
 | `gemini-extension.json` | The Gemini CLI extension, listed in the [extension gallery](https://geminicli.com/extensions/browse/) through the `gemini-cli-extension` topic | People; the release bot for `version` |
 | `.antigravity-plugin/`, `mcp_config.json` | The Antigravity plugin, for the Antigravity Marketplace and `agy plugin install` | People; the release bot for `version` |
+| `llms-install.md` | Setup steps an AI agent such as Cline follows to install the server, checked by the [Cline MCP Marketplace](https://github.com/cline/mcp-marketplace) review | People |
+| `glama.json` | Ownership of the [Glama](https://glama.ai/mcp/servers/zopdev/mcp) listing: GitHub users in `maintainers` can claim and edit it | People |
 | `openai/` | The ChatGPT/Codex directory package (uploaded as a ZIP) | People; the release bot for `version` |
 | `scripts/`, `.github/workflows/validate.yml` | The checks every pull request runs | People |
 
@@ -40,6 +42,13 @@ never be changed. Treat a change to it with care: its `name` and its remote URL 
    npm run validate         # manifests, README and the OpenAI package
    npm run validate:live    # optional: compare with the deployed server
    npm run build:openai     # optional: build dist/zopdev-openai-<version>.zip
+   ```
+
+   To build the ZIP that is uploaded to OpenAI, give the demo video link at build time. It is written into
+   the ZIP's `plugin.json` only and never into this public repository (the check refuses it there):
+
+   ```bash
+   OPENAI_DEMO_RECORDING_URL=https://… node scripts/build-openai-zip.mjs --submission
    ```
 
 3. If you change a setup command or a link, try it yourself and say how in the pull request.
