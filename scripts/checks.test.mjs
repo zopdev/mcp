@@ -60,7 +60,15 @@ test('validate.mjs: a version change in any one of the 7 manifests fails', () =>
 });
 
 test('validate.mjs: --submission is passed through to the OpenAI checks', () => {
-  const r = validateCopy(() => {}, ['--submission']);
+  const dropDemo = (d) => {
+    const f = join(d, 'openai/.codex-plugin/plugin.json');
+    const m = JSON.parse(readFileSync(f, 'utf8'));
+    delete m.extensions['com.openai'].review.demo_recording_url;
+    writeFileSync(f, JSON.stringify(m, null, 2));
+  };
+  let r = validateCopy(dropDemo);
+  assert.equal(r.ok, true, r.out);
+  r = validateCopy(dropDemo, ['--submission']);
   assert.equal(r.ok, false);
   assert.match(r.out, /demo_recording_url/);
 });
@@ -287,10 +295,12 @@ test('checkOpenAIManifest: real manifest passes outside submission mode', () => 
 });
 
 test('checkOpenAIManifest: submission mode requires the demo video', () => {
-  has(c.checkOpenAIManifest(openai, { submission: true }), 'demo_recording_url');
+  assert.deepEqual(c.checkOpenAIManifest(openai, { submission: true }), []);
   const m = clone(openai);
-  m.extensions['com.openai'].review.demo_recording_url = 'https://example.com/demo';
-  assert.deepEqual(c.checkOpenAIManifest(m, { submission: true }), []);
+  delete m.extensions['com.openai'].review.demo_recording_url;
+  has(c.checkOpenAIManifest(m, { submission: true }), 'demo_recording_url');
+  m.extensions['com.openai'].review.demo_recording_url = 'http://example.com/demo';
+  has(c.checkOpenAIManifest(m, { submission: true }), 'demo_recording_url');
 });
 
 test('checkOpenAIManifest: listing limits are enforced at their exact boundaries', () => {
