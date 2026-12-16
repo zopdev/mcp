@@ -3,7 +3,7 @@
   "name": "dev.zop/zopdev-mcp",
   "title": "ZopDev MCP",
   "description": "Provision infra, deploy apps, cut cloud cost and control AI spend on AWS, GCP, Azure and Kubernetes.",
-  "version": "1.23.0",
+  "version": "1.24.0",
   "websiteUrl": "https://zop.dev",
   "icons": [
     {
