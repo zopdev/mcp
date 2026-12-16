@@ -48,7 +48,7 @@
     "defaultPrompt": [
       "What is our month-to-date cloud spend, by provider?",
       "Which open recommendations save the most each month?",
-      "How much did we spend on AI models this month?"
+      "How much did we spend on AI models in the last 30 days?"
     ],
     "brandColor": "#2A4494",
     "brandColorDark": "#F58549",
@@ -111,7 +111,7 @@
         "commerce_description": "ZopDev does not sell products or process payments in ChatGPT."
       },
       "publication": {
-        "release_notes": "First public submission: provision infrastructure, deploy services, cut cloud cost and control AI spend in ZopDev from ChatGPT. Reads are open by default; changes need the organisation to allow writes."
+        "release_notes": "First public submission: provision infrastructure, deploy services, cut cloud cost and control AI spend in ZopDev from ChatGPT. Access is read-only by default, after an admin turns on the MCP server; changes need the organisation to allow writes."
       }
     }
   }

@@ -298,9 +298,13 @@ With no `Authorization` header, Zed starts the OAuth sign-in. For a token instea
 ### OpenCode
 
 ```bash
-opencode mcp add zopdev --url https://api.zop.dev/mcp-server
+opencode mcp add zopdev --global --url https://api.zop.dev/mcp-server
 opencode mcp auth zopdev
 ```
+
+This is for OpenCode 2, where `mcp add` writes to the current project unless you add
+`--global`. OpenCode 1 already saves the server globally and rejects `--global`, so leave
+the flag out there.
 
 OpenCode uses OAuth for remote servers by default; `opencode mcp list` shows "needs
 authentication" until you sign in. You can also sign in from `/mcps` inside OpenCode.

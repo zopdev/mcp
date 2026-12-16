@@ -9,6 +9,9 @@ add the server URL to the client's MCP settings, then sign in.
 - Transport: Streamable HTTP
 - Server name to use: `zopdev`
 
+**Before you start:** MCP is off by default for each zopdev organisation. Ask the user to have
+an organisation admin turn it on in zopdev under **Settings → Organisation → MCP Server**.
+
 ## 1. Add the server
 
 In Cline, add this entry to the MCP settings file (MCP Servers icon → **Configure** →
@@ -48,8 +51,13 @@ Never invent a token, and never ask for cloud provider keys: zopdev does not nee
 
 ## 3. Check the connection
 
-Ask zopdev to list the user's organisations or cloud accounts. A reply with real data means the
-setup works. A `401` error means the sign-in or the token is missing or wrong.
+Ask zopdev to list the user's cloud accounts. A reply with real data means the setup works.
+Do not use "list organisations" as the check: it answers even when MCP is off for the
+organisation.
+
+- A `401` error means the sign-in or the token is missing or wrong. Sign in again or fix the token.
+- "MCP access is turned off for this organisation" means an organisation admin must turn on
+  MCP in **Settings → Organisation → MCP Server**. Signing in again does not help.
 
 The user needs a zopdev account (https://zop.dev). Tools are read-only unless the user's
 organisation allows changes. Full guide: https://github.com/zopdev/mcp#readme
