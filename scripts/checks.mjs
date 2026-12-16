@@ -215,7 +215,12 @@ export function checkReadme(text) {
 
 // Limits from the OpenAI submission reference (listing metadata and review
 // tables). `submission` adds what is only required at submit time.
-export function checkOpenAIManifest(m, { submission = false } = {}) {
+// The demo video link stays out of this public repository: the build adds it to the
+// ZIP's copy of plugin.json from OPENAI_DEMO_RECORDING_URL (build-openai-zip.mjs
+// --submission), and the public release ZIP is built without it.
+export const DEMO_URL_ENV = 'OPENAI_DEMO_RECORDING_URL';
+
+export function checkOpenAIManifest(m, { submission = false, demoURL } = {}) {
   const p = [];
   const f = 'openai/.codex-plugin/plugin.json';
   const max = (label, v, n) => {
@@ -302,8 +307,11 @@ export function checkOpenAIManifest(m, { submission = false } = {}) {
     for (const k of ['description', 'prompt']) if (!str(c?.[k])) p.push(`${f}: negative case ${n + 1} needs ${k}`);
   });
 
-  if (submission && !isHttps(oa.review?.demo_recording_url)) {
-    p.push(`${f}: extensions["com.openai"].review.demo_recording_url (HTTPS video walkthrough) is required to submit`);
+  if (oa.review && 'demo_recording_url' in oa.review) {
+    p.push(`${f}: keep review.demo_recording_url out of the repository; set ${DEMO_URL_ENV} and build with --submission`);
+  }
+  if (submission && !isHttps(demoURL)) {
+    p.push(`${DEMO_URL_ENV} (HTTPS video walkthrough, reviewer-accessible) is required to submit; the build writes it to review.demo_recording_url in the ZIP`);
   }
   return p;
 }

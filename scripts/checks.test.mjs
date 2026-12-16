@@ -29,13 +29,15 @@ test('the repository as committed passes every file check', () => {
 // Run validate.mjs on a copy of the repository after `breakIt(dir)` changes it,
 // so the wiring (which files are read, which flags pass through) is tested,
 // not only the check functions.
-function validateCopy(breakIt, flags = [], nodeArgs = () => []) {
+function validateCopy(breakIt, flags = [], nodeArgs = () => [], env = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'zopdev-mcp-validate-'));
   try {
     cpSync(root, dir, { recursive: true, filter: (src) => !['.git', 'node_modules', 'dist'].includes(basename(src)) });
     breakIt(dir);
     try {
-      return { ok: true, out: execFileSync(process.execPath, [...nodeArgs(dir), join(dir, 'scripts/validate.mjs'), ...flags], { encoding: 'utf8' }) };
+      return { ok: true, out: execFileSync(process.execPath, [...nodeArgs(dir), join(dir, 'scripts/validate.mjs'), ...flags], {
+      encoding: 'utf8', env: { ...process.env, [c.DEMO_URL_ENV]: '', ...env },
+    }) };
     } catch (e) {
       return { ok: false, out: e.stdout };
     }
@@ -59,18 +61,15 @@ test('validate.mjs: a version change in any one of the 7 manifests fails', () =>
   }
 });
 
-test('validate.mjs: --submission is passed through to the OpenAI checks', () => {
-  const dropDemo = (d) => {
-    const f = join(d, 'openai/.codex-plugin/plugin.json');
-    const m = JSON.parse(readFileSync(f, 'utf8'));
-    delete m.extensions['com.openai'].review.demo_recording_url;
-    writeFileSync(f, JSON.stringify(m, null, 2));
-  };
-  let r = validateCopy(dropDemo);
+test('validate.mjs: --submission takes the demo link from the environment, not the repo', () => {
+  const none = () => {};
+  let r = validateCopy(none);
   assert.equal(r.ok, true, r.out);
-  r = validateCopy(dropDemo, ['--submission']);
+  r = validateCopy(none, ['--submission']);
   assert.equal(r.ok, false);
-  assert.match(r.out, /demo_recording_url/);
+  assert.match(r.out, /OPENAI_DEMO_RECORDING_URL/);
+  r = validateCopy(none, ['--submission'], () => [], { [c.DEMO_URL_ENV]: 'https://example.com/demo' });
+  assert.equal(r.ok, true, r.out);
 });
 
 test('validate.mjs: a missing skills folder or SKILL.md fails', () => {
@@ -294,13 +293,15 @@ test('checkOpenAIManifest: real manifest passes outside submission mode', () => 
   assert.deepEqual(c.checkOpenAIManifest(openai), []);
 });
 
-test('checkOpenAIManifest: submission mode requires the demo video', () => {
-  assert.deepEqual(c.checkOpenAIManifest(openai, { submission: true }), []);
+test('checkOpenAIManifest: the demo video comes from the environment at submit time', () => {
+  assert.deepEqual(c.checkOpenAIManifest(openai), []);
+  assert.deepEqual(c.checkOpenAIManifest(openai, { submission: true, demoURL: 'https://example.com/demo' }), []);
+  has(c.checkOpenAIManifest(openai, { submission: true }), c.DEMO_URL_ENV);
+  has(c.checkOpenAIManifest(openai, { submission: true, demoURL: 'http://example.com/demo' }), c.DEMO_URL_ENV);
+  // The repository file must never carry the link: it is public.
   const m = clone(openai);
-  delete m.extensions['com.openai'].review.demo_recording_url;
-  has(c.checkOpenAIManifest(m, { submission: true }), 'demo_recording_url');
-  m.extensions['com.openai'].review.demo_recording_url = 'http://example.com/demo';
-  has(c.checkOpenAIManifest(m, { submission: true }), 'demo_recording_url');
+  m.extensions['com.openai'].review.demo_recording_url = 'https://example.com/demo';
+  has(c.checkOpenAIManifest(m), 'keep review.demo_recording_url out of the repository');
 });
 
 test('checkOpenAIManifest: listing limits are enforced at their exact boundaries', () => {

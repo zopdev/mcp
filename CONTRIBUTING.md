@@ -44,6 +44,13 @@ never be changed. Treat a change to it with care: its `name` and its remote URL 
    npm run build:openai     # optional: build dist/zopdev-openai-<version>.zip
    ```
 
+   To build the ZIP that is uploaded to OpenAI, give the demo video link at build time. It is written into
+   the ZIP's `plugin.json` only and never into this public repository (the check refuses it there):
+
+   ```bash
+   OPENAI_DEMO_RECORDING_URL=https://… node scripts/build-openai-zip.mjs --submission
+   ```
+
 3. If you change a setup command or a link, try it yourself and say how in the pull request.
 4. Pull requests are squash-merged. Use a title like `docs: add Zed setup steps`.
 

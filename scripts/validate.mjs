@@ -106,7 +106,7 @@ try {
 if (readme !== null) problems.push(...c.checkReadme(readme));
 
 if (files.openai) {
-  problems.push(...c.checkOpenAIManifest(files.openai, { submission: args.has('--submission') }));
+  problems.push(...c.checkOpenAIManifest(files.openai, { submission: args.has('--submission'), demoURL: process.env[c.DEMO_URL_ENV] }));
   for (const k of ['logo', 'composerIcon']) {
     const rel = files.openai.interface?.[k];
     if (rel && existsSync(join(root, 'openai', rel))) problems.push(...c.checkPng(`openai/${rel}`, readFileSync(join(root, 'openai', rel))));
