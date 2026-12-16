@@ -322,12 +322,11 @@ Per-client guides: [ZopNight](https://zop.dev/docs/zopnight/integrations/mcp) ·
 Ask your assistant:
 
 ```
-List my organisations
+List my cloud accounts
 ```
 
-This calls `list_organisations` — the only tool that takes no arguments, which makes it the
-cleanest test of the connection itself. Every other tool needs an `org_id` that this one
-returns.
+This calls `list_cloud_accounts` for your organisation, so it fails when an admin has not turned
+on MCP. "List my organisations" is not a good test: it answers even when MCP is off.
 
 Then ask **"What are my ZopDev permissions?"** to see exactly what your session can reach.
 
@@ -396,8 +395,9 @@ repository.
 - **A global kill switch.** `MCP_WRITE_ENABLED` defaults to off, so the write surface is inert until an operator flips it — not merely unadvertised.
 - **Four tiers.** `none` (default), 1 metadata-only, 2 reversible, 3 irreversible or access-changing. Every write, at any tier, requires an organisation-bound token; an unbound token is read-only.
 - **Gated at the gateway, not here.** Organisation write tier, live RBAC and per-token scope are resolved and enforced at the single ingress that already owns authentication and routing. This server owns no authorization logic and is a stateless executor.
-- **Permanently out of scope, at every tier.** Granting roles to people at the organisation level, editing permissions, connecting or changing cloud accounts, AI-gateway virtual keys, changing or deleting the organisation, and reading credentials. Approving a remediation step is a person's decision in the console: `get_workflow_approval_link` returns the console link and approves nothing. `get_service_config` redacts every environment-variable value; no tool returns one.
-- **Access changes are top tier.** Creating, changing or deleting roles, adding, changing or removing organisation members, adding a team member or changing their role, creating or changing approval policies, and deleting any policy are tier 3 only.
+- **Permanently out of scope, at every tier.** Granting roles to people at the organisation level, connecting or changing cloud accounts, AI-gateway virtual keys, changing or deleting the organisation, and reading credentials. Approving a remediation step is a person's decision in the console: `get_workflow_approval_link` returns the console link and approves nothing. `get_service_config` redacts every environment-variable value; no tool returns one.
+- **Access changes are top tier.** Creating, changing or deleting roles (`update_role` replaces a role's permissions), adding, changing or removing organisation members, adding a team member or changing their role, creating or changing approval policies, and deleting any policy are tier 3 only.
+- **Shell access is top tier.** `run_shell_command` (inside a service's container) and `run_vm_shell_command` (on a VM) run one command and return its raw output, which can contain secrets the machine holds. They are tier 3 only. The audit log keeps the command and never the output.
 - **Everything is audited.** Reads and writes both land in the audit trail with `source: mcp`. A read never stores its response payload — on success or failure — though the failure *message* is preserved for debugging. Writes keep theirs.
 
 ### Write access
@@ -435,7 +435,8 @@ token. Keep all three as narrow as the job allows.
 
 ## What this is not
 
-**Not a cloud credential broker** — no tool returns a secret, and the platform never stores
+**Not a cloud credential broker** — no tool returns a cloud credential, and apart from the tier-3
+shell tools (raw command output) no tool returns a secret value. The platform never stores
 customer LLM content. **Not an autonomous remediator** — irreversible levers require an explicit
 tier and an organisation-bound token. **Not a database mutator** — customer-managed databases are
 excluded from every automated write path by design.
@@ -479,7 +480,7 @@ asking for a newer revision is offered this one). `2026-07-28` is implemented bu
 |---|---|
 | `401` with no sign-in prompt | Client cannot drive a browser — use a PAT |
 | Connection fails in Claude Code or Gemini CLI | Missing `--transport http` |
-| "MCP not enabled" | Organisation toggle is off — an admin must enable it |
+| "MCP access is turned off for this organisation" | An admin must turn on MCP in **Settings → Organisation → MCP Server**; signing in again does not help |
 | `mcp_write_tier_too_low` | The tool needs a higher write access level than the org allows; an org Admin can raise it in Settings → Organisation |
 | `mcp_write_not_allowed` | MCP write is not enabled for this organisation, or your token isn't bound to an organisation (create an org-bound PAT or reconnect) |
 | ZopDev tools missing in Codex, no sign-in prompt | Codex does not sign in again by itself after its tokens expire or are revoked; run `codex mcp login zopdev` |

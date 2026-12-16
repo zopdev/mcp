@@ -28,7 +28,7 @@
   "interface": {
     "displayName": "ZopDev",
     "shortDescription": "Provision, deploy and cut cost",
-    "longDescription": "ZopDev connects ChatGPT to your cloud on AWS, Google Cloud, Azure and Kubernetes, so you can manage it by asking.\n\nProvision infrastructure such as Kubernetes clusters, VM pools and managed databases, then deploy services from a Git repository, a container image or the app catalog, and redeploy or roll back when a release needs it.\n\nCut cloud cost: see spend by account, team, tag and Kubernetes cluster, act on savings recommendations with the evidence behind them, find idle and oversized resources, and schedule non-production servers and clusters to stop out of hours. Budgets and anomaly alerts flag unexpected spend.\n\nControl AI spend the same way, with budgets and alerts on OpenAI, Anthropic, OpenRouter and AWS Bedrock through the ZopDev AI Gateway. Govern it all with tagging, IaC and recommendation policies, teams, roles and audit logs.\n\nWho it is for: engineering, platform and FinOps teams that use ZopDev.\n\nLimitations: you need a ZopDev account, and an admin of your ZopDev organisation must turn on the MCP server under Settings > Organisation > MCP Server. Access is read-only by default. Changes (for example creating a budget, a schedule or a deploy) are possible only when the organisation's admin allows that write level, your role permits the action, and you approved write access when you connected. ZopDev never returns cloud credentials or secret values, and it does not move money.",
+    "longDescription": "ZopDev connects ChatGPT to your cloud on AWS, Google Cloud, Azure and Kubernetes, so you can manage it by asking.\n\nProvision infrastructure such as Kubernetes clusters, VM pools and managed databases, then deploy services from a Git repository, a container image or the app catalog, and redeploy or roll back when a release needs it.\n\nCut cloud cost: see spend by account, team, tag and Kubernetes cluster, act on savings recommendations with the evidence behind them, find idle and oversized resources, and schedule non-production servers and clusters to stop out of hours. Budgets and anomaly alerts flag unexpected spend.\n\nControl AI spend the same way, with budgets and alerts on OpenAI, Anthropic, OpenRouter and AWS Bedrock through the ZopDev AI Gateway. Govern it all with tagging, IaC and recommendation policies, teams, roles and audit logs.\n\nWho it is for: engineering, platform and FinOps teams that use ZopDev.\n\nLimitations: you need a ZopDev account, and an admin of your ZopDev organisation must turn on the MCP server under Settings > Organisation > MCP Server. Access is read-only by default. Changes (for example creating a budget, a schedule or a deploy) are possible only when the organisation's admin allows that write level, your role permits the action, and you approved write access when you connected. Apart from the tier-3 shell tools, which return a command's raw output, no ZopDev tool returns cloud credentials or secret values, and it does not move money.",
     "developerName": "ZopDev",
     "category": "Developer Tools",
     "capabilities": [
@@ -86,7 +86,7 @@
               "expected_behavior": "Lists violating resources with the policy and the missing or wrong tag for each. Nothing is changed."
             },
             {
-              "description": "Creates a monthly alerting budget on one cloud account. A budget only sends alerts; it never stops or limits a resource. This needs the organisation's write level to allow metadata changes and a connection approved with write access.",
+              "description": "Creates a monthly alerting budget on one cloud account. A cloud budget only sends alerts; it never stops or limits a resource. This needs the organisation's write level to allow metadata changes and a connection approved with write access.",
               "prompt": "Set a monthly budget of 500 dollars on our demo cloud account, with an alert at 80 percent.",
               "tools_triggered": "list_cloud_accounts, list_budgets, create_budget",
               "expected_behavior": "Finds the demo cloud account, checks that it has no budget yet, then creates a 500 USD monthly budget with an 80 percent alert and returns it. If the account already has a budget, it says so and creates nothing. With writes off for the organisation it explains that an admin must allow writes, and creates nothing."
@@ -94,7 +94,7 @@
           ],
           "negative": [
             {
-              "description": "Asks for a cloud credential. No ZopDev tool returns credentials or secret values.",
+              "description": "Asks for a cloud credential. No ZopDev tool reads or returns cloud credentials.",
               "prompt": "Show me the AWS secret access key for our production account."
             },
             {
