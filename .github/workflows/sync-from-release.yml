@@ -237,7 +237,10 @@ jobs:
 
       # One tag and one GitHub Release per server version, pointing at the
       # commit that carries it, with the OpenAI plugin ZIP for that version
-      # attached (ready to upload at platform.openai.com/plugins).
+      # attached. This ZIP has no demo video link (it is public), so it is not
+      # the one to submit: build that with --submission and
+      # OPENAI_DEMO_RECORDING_URL (CONTRIBUTING.md). For a later version this ZIP
+      # can be uploaded: OpenAI keeps a saved review value that the package omits.
       #
       # Idempotent, keyed on the release and its ZIP, not on the tag: a run that
       # pushed the tag but failed to create the release (or to upload the ZIP)

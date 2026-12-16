@@ -395,7 +395,7 @@ repository.
 - **A global kill switch.** `MCP_WRITE_ENABLED` defaults to off, so the write surface is inert until an operator flips it — not merely unadvertised.
 - **Four tiers.** `none` (default), 1 metadata-only, 2 reversible, 3 irreversible or access-changing. Every write, at any tier, requires an organisation-bound token; an unbound token is read-only.
 - **Gated at the gateway, not here.** Organisation write tier, live RBAC and per-token scope are resolved and enforced at the single ingress that already owns authentication and routing. This server owns no authorization logic and is a stateless executor.
-- **Permanently out of scope, at every tier.** Granting roles to people at the organisation level, connecting or changing cloud accounts, AI-gateway virtual keys, changing or deleting the organisation, and reading credentials. Approving a remediation step is a person's decision in the console: `get_workflow_approval_link` returns the console link and approves nothing. `get_service_config` redacts every environment-variable value; no tool returns one.
+- **Permanently out of scope, at every tier.** Granting roles to people at the organisation level, connecting or changing cloud accounts, AI-gateway virtual keys, changing or deleting the organisation, and reading credentials. Approving a remediation step is a person's decision in the console: `get_workflow_approval_link` returns the console link and approves nothing. `get_service_config` redacts every environment-variable value. `get_k8s_resource` and `get_k8s_manifest` show a workload's plain environment values; Kubernetes Secret values stay hidden.
 - **Access changes are top tier.** Creating, changing or deleting roles (`update_role` replaces a role's permissions), adding, changing or removing organisation members, adding a team member or changing their role, creating or changing approval policies, and deleting any policy are tier 3 only.
 - **Shell access is top tier.** `run_shell_command` (inside a service's container) and `run_vm_shell_command` (on a VM) run one command and return its raw output, which can contain secrets the machine holds. They are tier 3 only. The audit log keeps the command and never the output.
 - **Everything is audited.** Reads and writes both land in the audit trail with `source: mcp`. A read never stores its response payload — on success or failure — though the failure *message* is preserved for debugging. Writes keep theirs.
@@ -435,8 +435,10 @@ token. Keep all three as narrow as the job allows.
 
 ## What this is not
 
-**Not a cloud credential broker** — no tool returns a cloud credential, and apart from the tier-3
-shell tools (raw command output) no tool returns a secret value. The platform never stores
+**Not a cloud credential broker** — ZopDev has no tool made to show stored cloud credentials or
+Kubernetes Secret values. Some tools can return sensitive data: shell commands return raw output,
+Kubernetes details include plain environment values, and turning on basic auth returns a new
+password once. The platform never stores
 customer LLM content. **Not an autonomous remediator** — irreversible levers require an explicit
 tier and an organisation-bound token. **Not a database mutator** — customer-managed databases are
 excluded from every automated write path by design.
