@@ -442,9 +442,9 @@ token. Keep all three as narrow as the job allows.
 ## What this is not
 
 **Not a cloud credential broker** — zopdev has no tool made to show stored cloud credentials or
-Kubernetes Secret values. Some tools can return sensitive data: shell commands return raw output,
-Kubernetes details include plain environment values, and turning on basic auth returns a new
-password once. The platform never stores
+Kubernetes Secret values. Some tools can return sensitive data: shell commands return raw output
+and Kubernetes details include plain environment values. Basic auth passwords are never returned:
+they are shown only in the zopdev console. The platform never stores
 customer LLM content. **Not an autonomous remediator** — irreversible levers require an explicit
 tier and an organisation-bound token. **Not a database mutator** — customer-managed databases are
 excluded from every automated write path by design.

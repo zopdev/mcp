@@ -17,7 +17,7 @@ Never send a working token, a key or customer data. If a token was exposed, revo
 ## Scope
 
 - **The hosted MCP server and its OAuth endpoints** (`https://api.zop.dev/mcp-server`, `https://api.zop.dev/oauth`).
-  Its source code is not in this repository, but report problems with it here all the same.
+  Its source code is not in this repository, but report problems with it to support@zop.dev all the same.
 - **The files in this repository:** the client manifests, plugins, `server.json` and the setup steps in the README.
 
 Problems in an MCP client itself (Claude, ChatGPT, Cursor and others) go to that client's vendor.
