@@ -28,6 +28,7 @@ never be changed. Treat a change to it with care: its `name` and its remote URL 
 
 ## Reporting a problem
 
+- **A security problem:** follow [SECURITY.md](SECURITY.md). Do not open a public issue.
 - **A problem with the hosted server, your sign-in, your data or your access:** email [support@zop.dev](mailto:support@zop.dev).
   Do not open a public issue for it, and never paste a token, a key or customer data into an issue.
 - **A wrong step in the README, or a client that needs its own setup:** open an [issue](https://github.com/zopdev/mcp/issues/new/choose).
