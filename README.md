@@ -1,12 +1,12 @@
-<img src="assets/logo.png" alt="ZopDev" width="72" height="72">
+<img src="assets/logo.png" alt="zopdev" width="72" height="72">
 
-# ZopDev MCP
+# zopdev MCP
 
 Provision infrastructure, deploy services, then cut cloud cost, control AI spend and govern it all
 across AWS, GCP, Azure and Kubernetes.
 
 A hosted, remote Model Context Protocol server that gives an AI assistant grounded access to
-your ZopDev organisation's cloud estate: what is running, what it costs, what is wasted, what is
+your zopdev organisation's cloud estate: what is running, what it costs, what is wasted, what is
 scheduled, who owns it, and what shipped.
 
 Point Claude, Claude Code, ChatGPT, Cursor or Codex at it and ask questions that previously took
@@ -14,7 +14,7 @@ six browser tabs and a spreadsheet — *which non-production databases ran all w
 our month-to-date Azure spend*, *show me every open recommendation over $500 a month we can
 apply without stopping anything.*
 
-One server covers both ZopDev products:
+One server covers both zopdev products:
 
 - **ZopNight** — cloud cost and FinOps: resource discovery, spend analysis, recommendations, budgets, and scheduled start/stop.
 - **ZopDay** — build and deploy: projects, services, environments, deploys, rollbacks, databases, and cluster provisioning.
@@ -131,7 +131,7 @@ transport. Without it, the tool treats the URL as a command to execute rather th
 Grok Build needs neither flag: it detects HTTP from the URL and saves to user scope
 (`~/.grok/config.toml`) by default.
 
-On first use you are sent to a ZopDev consent screen listing the scopes requested (`mcp:read`,
+On first use you are sent to a zopdev consent screen listing the scopes requested (`mcp:read`,
 `mcp:write`) and the exact write tools each admits. Approve, and you are connected. The client
 then appears under **Connected Apps**, where you can revoke it at any time.
 
@@ -143,14 +143,13 @@ The plugin adds the same server and signs in through OAuth on first use.
 
 The plugin holds no code, hooks, skills or scripts. It adds one MCP server and talks to one host,
 `api.zop.dev`: the MCP server at `/mcp-server` plus the OAuth endpoints listed under
-[Standards](#standards). It needs no API key: you sign in with your ZopDev account in the browser,
+[Standards](#standards). It needs no API key: you sign in with your zopdev account in the browser,
 and the client stores the token.
 
-Grok Build has no manifest of its own here: it reads the Claude Code manifest
-(`.claude-plugin/plugin.json`) and `.mcp.json`. The Cursor plugin manifest
-(`.cursor-plugin/plugin.json`, with `mcp.json`) adds the same server for the Cursor Marketplace.
-`mcp.json` is a byte-for-byte copy of `.mcp.json`: change both files together. `npm run validate`
-fails if they differ, on every pull request and before every release sync.
+Claude Code and Codex read `.mcp.json`. Cursor and Grok Build share one plugin format: the
+`.cursor-plugin/plugin.json` manifest, with `mcp.json` at the repository root. `mcp.json` holds
+only the server URL, as in their documented remote-server example. `npm run validate` checks that
+both files name the same server, on every pull request and before every release sync.
 The Gemini CLI extension is `gemini-extension.json` at the repository root: the same server, in
 Gemini's own format.
 The Antigravity plugin is `.antigravity-plugin/plugin.json` with `mcp_config.json` at the repository
@@ -328,7 +327,7 @@ List my cloud accounts
 This calls `list_cloud_accounts` for your organisation, so it fails when an admin has not turned
 on MCP. "List my organisations" is not a good test: it answers even when MCP is off.
 
-Then ask **"What are my ZopDev permissions?"** to see exactly what your session can reach.
+Then ask **"What are my zopdev permissions?"** to see exactly what your session can reach.
 
 ---
 
@@ -380,9 +379,16 @@ integrations, dashboards, provisioning, deploys and remediation workflows.
 <!-- TOOLS:END -->
 
 List tools forward the full filter, sort and pagination surface of the underlying API rather
-than a reduced subset. `tools/list` is filtered per caller — a tool is advertised **if and only
-if** the gate would allow you to invoke it, so an assistant is never shown a capability it
-cannot use.
+than a reduced subset.
+
+**How a client sees these tools.** At `https://api.zop.dev/mcp-server` a client sees three
+tools, and always the same three: `zop_search` finds the right tool for a task, `zop_read`
+runs a read tool and `zop_write` runs a write tool, each as `{"tool": "<name>", "args": {...}}`.
+`zop_search` returns only the tools you can use, and every call through `zop_read` or
+`zop_write` is checked by the same gate as a direct call. A client that wants each tool in the
+table as its own tool connects to `https://api.zop.dev/mcp-server?codemode=false`; there
+`tools/list` is filtered per caller — a tool is advertised **if and only if** the gate would
+allow you to invoke it, so an assistant is never shown a capability it cannot use.
 
 ---
 
@@ -405,7 +411,7 @@ repository.
 | Setting | What it admits |
 |---|---|
 | **Read-only** | Nothing. Read tools only |
-| **Metadata only** | ZopDev's own records — budgets, recommendation status, tag acceptance. No cloud state, no cost |
+| **Metadata only** | zopdev's own records — budgets, recommendation status, tag acceptance. No cloud state, no cost |
 | **Reversible changes** | Bounded blast radius — schedules, overrides, tagging policies, service deploys, rollbacks, config |
 | **Irreversible changes** | No undo, incurs cost, or changes who has access — starting/stopping resources, provisioning, Kubernetes writes, deletes, roles, members, approval policies |
 
@@ -435,10 +441,10 @@ token. Keep all three as narrow as the job allows.
 
 ## What this is not
 
-**Not a cloud credential broker** — ZopDev has no tool made to show stored cloud credentials or
-Kubernetes Secret values. Some tools can return sensitive data: shell commands return raw output,
-Kubernetes details include plain environment values, and turning on basic auth returns a new
-password once. The platform never stores
+**Not a cloud credential broker** — zopdev has no tool made to show stored cloud credentials or
+Kubernetes Secret values. Some tools can return sensitive data: shell commands return raw output
+and Kubernetes details include plain environment values. Basic auth passwords are never returned:
+they are shown only in the zopdev console. The platform never stores
 customer LLM content. **Not an autonomous remediator** — irreversible levers require an explicit
 tier and an organisation-bound token. **Not a database mutator** — customer-managed databases are
 excluded from every automated write path by design.
@@ -485,7 +491,7 @@ asking for a newer revision is offered this one). `2026-07-28` is implemented bu
 | "MCP access is turned off for this organisation" | An admin must turn on MCP in **Settings → Organisation → MCP Server**; signing in again does not help |
 | `mcp_write_tier_too_low` | The tool needs a higher write access level than the org allows; an org Admin can raise it in Settings → Organisation |
 | `mcp_write_not_allowed` | MCP write is not enabled for this organisation, or your token isn't bound to an organisation (create an org-bound PAT or reconnect) |
-| ZopDev tools missing in Codex, no sign-in prompt | Codex does not sign in again by itself after its tokens expire or are revoked; run `codex mcp login zopdev` |
+| zopdev tools missing in Codex, no sign-in prompt | Codex does not sign in again by itself after its tokens expire or are revoked; run `codex mcp login zopdev` |
 | Write tool missing from the list | Your PAT was minted without that capability, or your scopes exclude it |
 | Tool missing entirely | Your role doesn't permit it |
 
@@ -495,7 +501,7 @@ Full guide: https://zop.dev/developer-docs/integrations/mcp-server/overview
 
 ## About
 
-ZopDev is a cloud governance, FinOps and deployment platform — it finds waste across AWS, Azure
+zopdev is a cloud governance, FinOps and deployment platform — it finds waste across AWS, Azure
 and GCP, schedules resources off when they are idle, surfaces cost recommendations, and ships
 services to your clusters.
 
@@ -503,12 +509,12 @@ services to your clusters.
 - Documentation — https://zop.dev/developer-docs/integrations/mcp-server/overview
 - Issues with this listing or the setup instructions — https://github.com/zopdev/mcp/issues
 
-For questions about your own organisation's data, cost figures or access, contact ZopDev support
+For questions about your own organisation's data, cost figures or access, contact zopdev support
 rather than opening a public issue.
 
 This repository contains documentation, the MCP registry manifest (`server.json`), the Claude Code,
 Codex, Cursor and Grok Build plugin manifests (`.claude-plugin/`, `.codex-plugin/`, `.cursor-plugin/`,
-`.mcp.json`, `mcp.json`, `.agents/plugins/`; Grok Build uses `.claude-plugin/` and `.mcp.json`), the Gemini CLI
+`.mcp.json`, `mcp.json`, `.agents/plugins/`; Cursor and Grok Build use `.cursor-plugin/` and `mcp.json`), the Gemini CLI
 extension manifest (`gemini-extension.json`), the ChatGPT/Codex
 directory package (`openai/`), and the checks that keep them in step with the server (`scripts/`). The server itself is
 hosted and remote; no server source code is distributed here. See [CONTRIBUTING.md](CONTRIBUTING.md) for what each

@@ -112,9 +112,9 @@ test('validate.mjs: a missing or broken manifest is reported, not read as empty'
   fails(validateCopy((d) => writeFileSync(join(d, '.mcp.json'), '{')), /::error::\.mcp\.json: invalid JSON/);
 });
 
-test('validate.mjs: mcp.json must stay an exact copy of .mcp.json', () => {
-  fails(validateCopy((d) => editJson(d, 'mcp.json', (o) => { o.mcpServers.zopdev.url += '?x=1'; })), /::error::mcp\.json: differs from \.mcp\.json/);
-  fails(validateCopy((d) => writeFileSync(join(d, 'mcp.json'), readFileSync(join(d, '.mcp.json'), 'utf8') + '\n')), /mcp\.json: differs from \.mcp\.json/);
+test('validate.mjs: mcp.json (Cursor, Grok Build) is checked: url, extra keys, missing file', () => {
+  fails(validateCopy((d) => editJson(d, 'mcp.json', (o) => { o.mcpServers.zopdev.url += '?x=1'; })), /::error::mcp\.json: url must be/);
+  fails(validateCopy((d) => editJson(d, 'mcp.json', (o) => { o.mcpServers.zopdev.headers = { Authorization: 'x' }; })), /::error::mcp\.json: unknown key "headers"/);
   fails(validateCopy((d) => rmSync(join(d, 'mcp.json'))), /::error::mcp\.json: missing/);
 });
 
@@ -123,11 +123,85 @@ test('validate.mjs: the Cursor manifest is named zopdev and its logo exists', ()
   fails(validateCopy((d) => editJson(d, '.cursor-plugin/plugin.json', (o) => { o.logo = 'assets/nope.svg'; })), /\.cursor-plugin\/plugin\.json logo: "assets\/nope\.svg" does not exist/);
 });
 
-test('checkMcpCopy: identical passes; different or missing copy fails', () => {
-  assert.deepEqual(c.checkMcpCopy('{"a":1}', '{"a":1}'), []);
-  has(c.checkMcpCopy('{"a":1}', '{"a": 1}'), 'differs from .mcp.json');
-  has(c.checkMcpCopy('{"a":1}', null), 'mcp.json: missing');
-  assert.deepEqual(c.checkMcpCopy(null, '{"a":1}'), []);
+test('checkCursorMcpJson: real file passes; type, other keys, wrong url or name fail', () => {
+  const m = json('mcp.json');
+  assert.deepEqual(c.checkCursorMcpJson(m), []);
+  has(c.checkCursorMcpJson({ mcpServers: { zopdev: { type: 'http', url: c.ENDPOINT } } }), 'unknown key "type"');
+  has(c.checkCursorMcpJson({ mcpServers: { zopdev: { url: 'https://example.com' } } }), 'url must be');
+  has(c.checkCursorMcpJson({ mcpServers: { other: { url: c.ENDPOINT } } }), 'expected one server named "zopdev"');
+});
+
+test('checkCursorManifest: real file passes; undocumented fields and a missing author fail', () => {
+  const m = json('.cursor-plugin/plugin.json');
+  assert.deepEqual(c.checkCursorManifest(m), []);
+  for (const k of ['displayName', 'category', 'tags']) has(c.checkCursorManifest({ ...m, [k]: 'x' }), `"${k}" is not a documented plugin.json field`);
+  has(c.checkCursorManifest({ ...m, author: {} }), 'author.name is required');
+});
+
+test('checkCodexManifest: real file passes; mcpServers, supportURL and icon paths checked', () => {
+  const m = json('.codex-plugin/plugin.json');
+  assert.deepEqual(c.checkCodexManifest(m), []);
+  has(c.checkCodexManifest({ ...m, mcpServers: './mcp.json' }), 'mcpServers must be "./.mcp.json"');
+  has(c.checkCodexManifest({ ...m, interface: { ...m.interface, supportURL: 'http://zop.dev' } }), 'supportURL must be an https URL');
+  has(c.checkCodexManifest({ ...m, interface: { ...m.interface, logo: '../logo.png' } }), 'interface.logo must be a ./ path');
+});
+
+const listing = () => ({
+  server: clone(server), claude: json('.claude-plugin/plugin.json'), claudeMarket: json('.claude-plugin/marketplace.json'),
+  codex: json('.codex-plugin/plugin.json'), agentsMarket: json('.agents/plugins/marketplace.json'), cursor: json('.cursor-plugin/plugin.json'),
+  gemini: clone(gemini), antigravity: clone(agy), openai: clone(openai),
+});
+
+test('checkListingText: real files pass', () => {
+  assert.deepEqual(c.checkListingText(listing()), []);
+});
+
+test('checkListingText: each limit is enforced', () => {
+  let x = listing(); x.server.description = 'a'.repeat(101); has(c.checkListingText(x), 'server.json: description is 101 characters, limit 100');
+  x = listing(); x.server.title = 'a'.repeat(101); has(c.checkListingText(x), 'server.json: title is 101 characters, limit 100');
+  x = listing(); x.codex.interface.shortDescription = x.openai.interface.shortDescription = 'a'.repeat(31);
+  has(c.checkListingText(x), 'interface.shortDescription is 31 characters, limit 30');
+  x = listing(); for (const k of ['claude', 'codex', 'cursor', 'gemini', 'antigravity', 'openai']) x[k].description = 'a'.repeat(161);
+  x.claudeMarket.plugins[0].description = 'a'.repeat(161);
+  has(c.checkListingText(x), '.antigravity-plugin/plugin.json: description is 161 characters, limit 160');
+});
+
+test('checkListingText: the brand, one description, one short description and one homepage', () => {
+  let x = listing(); x.claude.displayName = 'ZopDev'; has(c.checkListingText(x), '.claude-plugin/plugin.json displayName must be "zopdev"');
+  x = listing(); x.server.title = 'zopdev MCP'; has(c.checkListingText(x), 'server.json: title must be "zopdev"');
+  x = listing(); x.cursor.description = 'Different.'; has(c.checkListingText(x), 'plugin description differs');
+  x = listing(); x.codex.interface.shortDescription = 'Different'; has(c.checkListingText(x), 'interface.shortDescription differs');
+  x = listing(); x.antigravity.homepage = 'https://zop.dev'; has(c.checkListingText(x), 'homepage differs');
+});
+
+test('checkListingText: keywords, starter prompts, Codex category and logo stay the same everywhere', () => {
+  let x = listing(); x.cursor.keywords = ['other']; has(c.checkListingText(x), 'keywords differs');
+  x = listing(); for (const k of ['claude', 'codex', 'cursor', 'antigravity', 'openai']) x[k].keywords = ['Cloud Cost'];
+  has(c.checkListingText(x), 'keyword "Cloud Cost" must be lowercase kebab-case');
+  x = listing(); x.antigravity.suggestedPrompts = ['Other']; has(c.checkListingText(x), 'starter prompts differs');
+  x = listing(); x.agentsMarket.plugins[0].category = 'Productivity'; has(c.checkListingText(x), 'Codex category differs');
+  x = listing(); x.cursor.logo = 'assets/other.png'; has(c.checkListingText(x), 'logo differs');
+});
+
+test('checkLogoCopy: same bytes pass; a different or missing copy fails', () => {
+  const png = readFileSync(join(root, 'assets/logo.png'));
+  assert.deepEqual(c.checkLogoCopy(png, Buffer.from(png)), []);
+  has(c.checkLogoCopy(png, Buffer.from('x')), 'differs from assets/logo.png');
+  has(c.checkLogoCopy(png, null), 'openai/assets/logo.png: missing');
+  has(c.checkLogoCopy(null, png), 'assets/logo.png: missing');
+});
+
+test('validate.mjs: a changed openai/ logo copy is reported', () => {
+  fails(validateCopy((d) => writeFileSync(join(d, 'openai/assets/logo.png'), 'x')), /::error::openai\/assets\/logo\.png: differs/);
+});
+
+test('checkBrand: the old spelling fails; zopdev, ZopNight and ZopDay pass', () => {
+  assert.deepEqual(c.checkBrand({ 'a.json': 'zopdev runs ZopNight and ZopDay', 'b.json': null }), []);
+  has(c.checkBrand({ 'README.md': '# ZopDev MCP' }), 'README.md: writes the brand as "ZopDev"');
+});
+
+test('validate.mjs: the old brand in a listing file is reported', () => {
+  fails(validateCopy((d) => writeFileSync(join(d, 'README.md'), readFileSync(join(d, 'README.md'), 'utf8') + '\nZopDev\n')), /::error::README\.md: writes the brand as "ZopDev"/);
 });
 
 test('validate.mjs: a missing README is reported, not a crash', () => {
@@ -198,8 +272,9 @@ test('checkGeminiManifest: real file passes; wrong server, url, oauth or extra k
   assert.deepEqual(c.checkGeminiManifest(gemini), []);
   const z = gemini.mcpServers.zopdev;
   has(c.checkGeminiManifest({ ...gemini, mcpServers: { zop: z } }), 'one server named "zopdev"');
-  has(c.checkGeminiManifest({ ...gemini, mcpServers: { zopdev: { ...z, httpUrl: c.OPENAI_ENDPOINT } } }), 'httpUrl must be');
-  has(c.checkGeminiManifest({ ...gemini, mcpServers: { zopdev: { url: c.ENDPOINT, oauth: z.oauth } } }), 'unknown key "url"');
+  has(c.checkGeminiManifest({ ...gemini, mcpServers: { zopdev: { ...z, url: c.OPENAI_ENDPOINT } } }), 'url must be');
+  has(c.checkGeminiManifest({ ...gemini, mcpServers: { zopdev: { ...z, type: 'sse' } } }), 'type must be "http"');
+  has(c.checkGeminiManifest({ ...gemini, mcpServers: { zopdev: { httpUrl: c.ENDPOINT, oauth: z.oauth } } }), 'unknown key "httpUrl"');
   has(c.checkGeminiManifest({ ...gemini, mcpServers: { zopdev: { ...z, headers: { Authorization: 'x' } } } }), 'unknown key "headers"');
   has(c.checkGeminiManifest({ ...gemini, mcpServers: { zopdev: { ...z, oauth: { enabled: false } } } }), 'oauth.enabled must be true');
   has(c.checkGeminiManifest({ ...gemini, mcpServers: { zopdev: { ...z, oauth: { enabled: true, clientSecret: 'x' } } } }), 'unknown key "oauth.clientSecret"');
@@ -209,7 +284,7 @@ test('checkGeminiManifest: real file passes; wrong server, url, oauth or extra k
 
 test('validate.mjs: a broken Gemini manifest is reported', () => {
   fails(validateCopy((d) => editJson(d, 'gemini-extension.json', (o) => { o.name = 'zop'; })), /::error::gemini-extension\.json: name must be "zopdev"/);
-  fails(validateCopy((d) => editJson(d, 'gemini-extension.json', (o) => { o.mcpServers.zopdev.httpUrl = 'https://x'; })), /::error::gemini-extension\.json: httpUrl must be/);
+  fails(validateCopy((d) => editJson(d, 'gemini-extension.json', (o) => { o.mcpServers.zopdev.url = 'https://x'; })), /::error::gemini-extension\.json: url must be/);
   fails(validateCopy((d) => rmSync(join(d, 'gemini-extension.json'))), /::error::gemini-extension\.json: missing/);
 });
 
@@ -227,7 +302,7 @@ test('checkAntigravityManifest: real file passes; schema, required fields, autho
   assert.deepEqual(c.checkAntigravityManifest(agy), []);
   has(c.checkAntigravityManifest({ ...agy, $schema: 'https://x' }), '$schema must be');
   for (const k of ['displayName', 'description', 'logo']) has(c.checkAntigravityManifest({ ...agy, [k]: ' ' }), `${k} is required`);
-  has(c.checkAntigravityManifest({ ...agy, author: { name: 'ZopDev', url: 'http://zop.dev' } }), 'author needs a name and an https url');
+  has(c.checkAntigravityManifest({ ...agy, author: { name: 'zopdev', url: 'http://zop.dev' } }), 'author needs a name and an https url');
   has(c.checkAntigravityManifest({ ...agy, author: { url: 'https://zop.dev' } }), 'author needs a name and an https url');
   has(c.checkAntigravityManifest({ ...agy, suggestedPrompts: [] }), 'suggestedPrompts must be 1 to 3 strings');
   has(c.checkAntigravityManifest({ ...agy, suggestedPrompts: ['a', 'b', 'c', 'd'] }), 'suggestedPrompts must be 1 to 3 strings');

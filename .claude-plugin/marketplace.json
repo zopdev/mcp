@@ -1,7 +1,7 @@
 {
   "name": "zopdev",
   "owner": {
-    "name": "ZopDev",
+    "name": "zopdev",
     "url": "https://zop.dev"
   },
   "description": "zopdev for Claude Code: provision infrastructure, deploy services, cut cloud cost and control AI spend.",
@@ -10,7 +10,7 @@
       "name": "zopdev",
       "source": "./",
       "description": "Provision infrastructure, deploy services, then cut cloud cost, control AI spend and govern it all across AWS, GCP, Azure and Kubernetes.",
-      "category": "productivity"
+      "category": "developer-tools"
     }
   ]
 }

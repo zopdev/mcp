@@ -3,40 +3,58 @@
   "version": "1.24.0",
   "description": "Provision infrastructure, deploy services, then cut cloud cost, control AI spend and govern it all across AWS, GCP, Azure and Kubernetes.",
   "author": {
-    "name": "ZopDev",
+    "name": "zopdev",
     "url": "https://zop.dev"
   },
-  "homepage": "https://zop.dev/learn/mcp-server",
+  "homepage": "https://zop.dev/developer-docs/integrations/mcp-server/overview",
   "repository": "https://github.com/zopdev/mcp",
   "license": "Apache-2.0",
   "keywords": [
+    "zopdev",
+    "zopnight",
+    "zopday",
     "mcp",
     "finops",
     "cloud-cost",
+    "cost-optimization",
+    "cloud-waste",
+    "rightsizing",
+    "idle-resources",
+    "scheduling",
+    "budgets",
+    "recommendations",
+    "tagging",
+    "kubernetes",
+    "ai-gateway",
+    "llm-cost",
+    "deployment",
+    "infrastructure",
+    "devops",
     "aws",
     "azure",
-    "gcp",
-    "kubernetes",
-    "deploy"
+    "gcp"
   ],
   "mcpServers": "./.mcp.json",
   "interface": {
-    "displayName": "ZopDev",
-    "shortDescription": "Provision, deploy, cut cloud cost and control AI spend",
-    "longDescription": "Connect your AI assistant to zopdev and manage your cloud through it, across AWS, GCP, Azure and Kubernetes. Provision the infrastructure you need, such as Kubernetes clusters, VM pools and managed databases, then deploy your services onto it from your Git provider, a container image or the app catalog, and redeploy or roll back when a release needs it. Once your services are running, keep their cost in check: see spend by account, team, tag and cluster, act on savings recommendations, clear out idle and oversized resources, and stop non-prod servers and clusters out of hours, with budgets and anomaly alerts that flag unexpected spend. Control AI spend the same way, with budgets and alerts on OpenAI, Anthropic, OpenRouter and AWS Bedrock through the AI Gateway. Manage custom policies for tagging, IaC and recommendations, along with teams, roles and audit logs, to keep everything governed.",
-    "developerName": "ZopDev",
-    "category": "Productivity",
+    "displayName": "zopdev",
+    "shortDescription": "Provision, deploy and cut cost",
+    "longDescription": "zopdev connects Codex to your cloud on AWS, Google Cloud, Azure and Kubernetes, so you can manage it by asking.\n\nProvision infrastructure such as Kubernetes clusters, VM pools and managed databases, then deploy services from a Git repository, a container image or the app catalog, and redeploy or roll back when a release needs it.\n\nCut cloud cost: see spend by account, team, tag and Kubernetes cluster, act on savings recommendations with the evidence behind them, find idle and oversized resources, and schedule non-production servers and clusters to stop out of hours. Budgets and anomaly alerts flag unexpected spend.\n\nControl AI spend the same way, with budgets and alerts on OpenAI, Anthropic, OpenRouter and AWS Bedrock through the zopdev AI Gateway. Govern it all with tagging, IaC and recommendation policies, teams, roles and audit logs.\n\nWho it is for: engineering, platform and FinOps teams that use zopdev.\n\nLimitations: you need a zopdev account, and an admin of your zopdev organisation must turn on the MCP server under Settings > Organisation > MCP Server. Access is read-only by default. Changes (for example creating a budget, a schedule or a deploy) are possible only when the organisation's admin allows that write level, your role permits the action, and you approved write access when you connected. zopdev has no tool made to show stored cloud credentials or Kubernetes Secret values, and it does not move money. Some tools can return sensitive data: shell commands return raw output and Kubernetes details include plain environment values. Basic auth passwords are never returned: they are shown only in the zopdev console.",
+    "developerName": "zopdev",
+    "category": "Developer Tools",
     "capabilities": [
       "Read",
       "Write"
     ],
     "websiteURL": "https://zop.dev",
+    "supportURL": "https://zop.dev/contact",
     "privacyPolicyURL": "https://zop.dev/legal/privacy-policy",
     "termsOfServiceURL": "https://zop.dev/legal/website-terms-of-service",
     "defaultPrompt": [
       "What is our month-to-date cloud spend, by provider?",
-      "Which non-production databases ran all weekend?",
-      "Show open recommendations over $500 a month that do not stop anything."
-    ]
+      "Which open recommendations save the most each month?",
+      "How much did we spend on AI models in the last 30 days?"
+    ],
+    "composerIcon": "./assets/logo.png",
+    "logo": "./assets/logo.png"
   }
 }

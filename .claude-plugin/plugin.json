@@ -1,24 +1,39 @@
 {
   "name": "zopdev",
-  "displayName": "ZopDev",
+  "displayName": "zopdev",
   "version": "1.24.0",
   "description": "Provision infrastructure, deploy services, then cut cloud cost, control AI spend and govern it all across AWS, GCP, Azure and Kubernetes.",
   "author": {
-    "name": "ZopDev",
+    "name": "zopdev",
     "url": "https://zop.dev"
   },
-  "homepage": "https://zop.dev/learn/mcp-server",
+  "homepage": "https://zop.dev/developer-docs/integrations/mcp-server/overview",
   "repository": "https://github.com/zopdev/mcp",
   "license": "Apache-2.0",
   "keywords": [
+    "zopdev",
+    "zopnight",
+    "zopday",
     "mcp",
     "finops",
     "cloud-cost",
+    "cost-optimization",
+    "cloud-waste",
+    "rightsizing",
+    "idle-resources",
+    "scheduling",
+    "budgets",
+    "recommendations",
+    "tagging",
+    "kubernetes",
+    "ai-gateway",
+    "llm-cost",
+    "deployment",
+    "infrastructure",
+    "devops",
     "aws",
     "azure",
-    "gcp",
-    "kubernetes",
-    "deploy"
+    "gcp"
   ],
   "privacyPolicyUrl": "https://zop.dev/legal/privacy-policy"
 }
