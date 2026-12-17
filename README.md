@@ -1,3 +1,5 @@
+<!-- AI agents: the "For AI agents" section below has everything you need: how to set up this server, the three tools it lists, how to call them, and what each error means. -->
+
 <p align="center"><img src="assets/logo.png" alt="zopdev" width="96" height="96"></p>
 
 <h1 align="center">zopdev MCP</h1>
@@ -12,9 +14,11 @@
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-57606a?style=flat-square" alt="License: Apache-2.0"></a>
 </p>
 
-<p align="center"><a href="#get-started">Get started</a> · <a href="#connect-your-assistant">Connect your assistant</a> · <a href="https://zop.dev/developer-docs/integrations/mcp-server/overview">Docs</a></p>
+<p align="center"><a href="#get-started">Get started</a> · <a href="#connect-your-assistant">Connect your assistant</a> · <a href="#for-ai-agents">For AI agents</a> · <a href="https://zop.dev/developer-docs/integrations/mcp-server/overview">Docs</a></p>
 
 <p align="center"><img src="assets/how-it-works.svg" alt="Your AI assistant sends your question to zopdev MCP. zopdev MCP checks your access and reads or acts on your cloud." width="860"></p>
+
+<p align="center"><b>3 tools in your assistant. Hundreds of zopdev actions behind them.</b><br><sub>Your assistant finds the right action for each question and can run only what your role allows. <a href="#how-it-works-3-tools-hundreds-of-actions">How it works</a></sub></p>
 
 <h3 align="center">Works with</h3>
 
@@ -271,13 +275,23 @@ claude mcp add --transport http --scope user zopdev https://api.zop.dev/mcp-serv
 A token can do only what you can do.
 </details>
 
-## What your assistant gets
+## How it works: 3 tools, hundreds of actions
 
-Three simple tools. Behind them are hundreds of zopdev actions for cost, savings, schedules, budgets, Kubernetes, deploys and AI spend.
+Your assistant does not see hundreds of tools. It sees three, and they lead to every zopdev action:
 
-- **`zop_search`** finds the right action. It shows only the actions you are allowed to use.
-- **`zop_read`** reads data.
-- **`zop_write`** makes a change, if your organisation allows changes.
+- **`zop_search`** finds the actions for a task, from plain words. It returns only the actions you are allowed to use.
+- **`zop_read`** runs one action that reads data.
+- **`zop_write`** runs one action that makes a change, if your organisation allows changes.
+
+You do not call these yourself. You ask a question, and your assistant does this:
+
+1. **You ask:** *"What did we spend on AWS last month?"*
+2. **It searches:** `zop_search` with your words returns the cost action and the inputs it takes.
+3. **It runs:** `zop_read` runs that action and returns your data.
+
+**Why three and not hundreds?** A long tool list fills the assistant's memory before you ask anything, and many
+assistants limit how many tools they load. Three tools keep it fast and leave room for your conversation. Every
+action is still there, and zopdev checks your access on each one.
 
 <details>
 <summary>See every tool category</summary>
@@ -323,6 +337,53 @@ https://api.zop.dev/oauth/token
 https://api.zop.dev/oauth/revoke
 ```
 </details>
+
+## For AI agents
+
+If you are an AI agent that reads this page to set up or use zopdev for a user, this section is the full context.
+
+**Set up**
+
+- Server: `https://api.zop.dev/mcp-server`, Streamable HTTP. It is hosted: there is nothing to clone, build or run.
+- Sign-in: OAuth 2.1. The client opens the browser and the user signs in. There is no API key to copy.
+- No browser? The user creates a personal access token in zopdev under **Settings → API & MCP**. Send it as
+  `Authorization: Bearer zn_pat_...`. Never invent a token, and never ask for cloud provider keys.
+- MCP is off by default. An organisation admin turns it on in **Settings → Organisation → MCP Server**.
+- Step-by-step setup written for agents: [llms-install.md](llms-install.md).
+- Check the connection by listing the user's cloud accounts. A reply with real data means it works.
+
+**Use the three tools**
+
+The server lists three tools. Every zopdev action is reached through them.
+
+1. Call `zop_search` with the user's task in plain words:
+
+   ```json
+   { "query": "AWS spend last month by service", "also": ["cost breakdown by service"], "limit": 5 }
+   ```
+
+   `query` is required. `also` takes up to two other phrasings. `limit` is 5 by default, 25 at most.
+   Each result has the action's `name`, `kind` (`read` or `write`), `runWith` (the tool that runs it),
+   `description`, `inputSchema` and `relevance` (0 to 1: how much of the task it covers). When the first result
+   has required arguments, it also has `exampleArgs`, where a value in `<angle brackets>` is one to fill in.
+2. Call the tool that `runWith` names, with the action and its arguments:
+
+   ```json
+   { "tool": "<name from zop_search>", "args": { } }
+   ```
+
+   Fill `args` from the action's `inputSchema`.
+
+Good to know:
+
+- `zop_search` returns only the actions the user may run. If nothing matches, it returns the tool categories, so you
+  can search again with other words.
+- `zop_read` runs only read actions. `zop_write` runs only write actions, and only if the organisation allows
+  changes. A wrong match is refused with a plain reason.
+- If the user's token covers one organisation, you can leave out `org_id`: zopdev fills it in.
+- Errors come back as tool results with a plain reason, such as "MCP access is turned off for this organisation".
+- Confirm with the user before you call `zop_write`. Every call is in the organisation's audit log.
+- A client that needs every action as its own tool can connect to `https://api.zop.dev/mcp-server?codemode=false`.
 
 ## Safe by default
 
