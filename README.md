@@ -78,8 +78,6 @@ To test it, ask: **"List my cloud accounts"**. You should see the cloud accounts
 <summary><img src="assets/clients/icons/claude.svg" alt="" width="20" height="20" align="top"> <b>Claude Code</b></summary>
 <a name="claude-code"></a>
 
-Run in your terminal:
-
 ```bash
 # 1. Add the server
 claude mcp add --transport http --scope user zopdev https://api.zop.dev/mcp-server
@@ -93,8 +91,6 @@ claude mcp login zopdev
 <summary><img src="assets/clients/icons/claude.svg" alt="" width="20" height="20" align="top"> <b>Claude (web and desktop)</b></summary>
 <a name="claude"></a>
 
-In Claude:
-
 1. Open **Settings → Connectors**.
 2. Select **Add custom connector**.
 3. Enter `https://api.zop.dev/mcp-server`.
@@ -104,8 +100,6 @@ In Claude:
 <details>
 <summary><img src="assets/clients/icons/chatgpt.svg" alt="" width="20" height="20" align="top"> <b>ChatGPT</b></summary>
 <a name="chatgpt"></a>
-
-In ChatGPT:
 
 1. Open [chatgpt.com/plugins](https://chatgpt.com/plugins).
 2. Select **+**, then **Add custom MCP server**.
@@ -119,9 +113,8 @@ Needs ChatGPT Business, Enterprise or Edu.
 <summary><img src="assets/clients/icons/codex.svg" alt="" width="20" height="20" align="top"> <b>Codex</b></summary>
 <a name="codex"></a>
 
-Run in your terminal. Codex opens the sign-in by itself:
-
 ```bash
+# Codex opens the sign-in by itself
 codex mcp add zopdev --url https://api.zop.dev/mcp-server
 ```
 </details>
@@ -129,8 +122,6 @@ codex mcp add zopdev --url https://api.zop.dev/mcp-server
 <details>
 <summary><img src="assets/clients/icons/cursor.svg" alt="" width="20" height="20" align="top"> <b>Cursor</b></summary>
 <a name="cursor"></a>
-
-In Cursor:
 
 1. Select the **Add to Cursor** button above.
 2. Sign in when asked.
@@ -145,8 +136,6 @@ Or add this to `~/.cursor/mcp.json`:
 <summary><img src="assets/clients/icons/copilot.svg" alt="" width="20" height="20" align="top"> <b>VS Code (GitHub Copilot)</b></summary>
 <a name="vs-code"></a>
 
-In VS Code:
-
 1. Select the **Install in VS Code** button above.
 2. Sign in when asked.
 
@@ -160,8 +149,6 @@ Or add this to `.vscode/mcp.json`:
 <summary><img src="assets/clients/icons/gemini.svg" alt="" width="20" height="20" align="top"> <b>Gemini CLI</b></summary>
 <a name="gemini-cli"></a>
 
-Run in your terminal:
-
 ```bash
 # 1. Add the server
 gemini mcp add --scope user --transport http zopdev https://api.zop.dev/mcp-server
@@ -173,8 +160,6 @@ gemini mcp add --scope user --transport http zopdev https://api.zop.dev/mcp-serv
 <details>
 <summary><img src="assets/clients/icons/grok.svg" alt="" width="20" height="20" align="top"> <b>Grok Build</b></summary>
 <a name="grok-build"></a>
-
-Run in your terminal:
 
 ```bash
 # 1. Add the server
@@ -189,8 +174,6 @@ grok mcp add --transport http zopdev https://api.zop.dev/mcp-server
 <summary><img src="assets/clients/icons/antigravity.svg" alt="" width="20" height="20" align="top"> <b>Antigravity</b></summary>
 <a name="antigravity"></a>
 
-Run in your terminal:
-
 ```bash
 # 1. Install the plugin
 agy plugin install https://github.com/zopdev/mcp
@@ -204,8 +187,6 @@ agy plugin install https://github.com/zopdev/mcp
 <summary><img src="assets/clients/icons/kiro.svg" alt="" width="20" height="20" align="top"> <b>Kiro</b></summary>
 <a name="kiro"></a>
 
-In Kiro:
-
 1. Select the **Add to Kiro** button above.
 2. Sign in when asked.
 </details>
@@ -214,9 +195,8 @@ In Kiro:
 <summary><img src="assets/clients/icons/devin.svg" alt="" width="20" height="20" align="top"> <b>Devin</b></summary>
 <a name="devin"></a>
 
-Run in your terminal. Devin opens the sign-in:
-
 ```bash
+# Devin opens the sign-in by itself
 devin mcp add zopdev --url https://api.zop.dev/mcp-server -s user
 ```
 
@@ -227,8 +207,6 @@ In Devin Desktop, open **Customize → MCPs** and choose **Authenticate** if ask
 <summary><img src="assets/clients/icons/zed.svg" alt="" width="20" height="20" align="top"> <b>Zed</b></summary>
 <a name="zed"></a>
 
-In Zed:
-
 1. Open **Settings → AI → MCP Servers**.
 2. Select **Add Server → Add Remote Server**.
 3. Enter `https://api.zop.dev/mcp-server` and sign in.
@@ -237,8 +215,6 @@ In Zed:
 <details>
 <summary><img src="assets/clients/icons/opencode.svg" alt="" width="20" height="20" align="top"> <b>OpenCode</b></summary>
 <a name="opencode"></a>
-
-Run in your terminal:
 
 ```bash
 # 1. Add the server (on OpenCode 1, leave out --global)
@@ -252,8 +228,6 @@ opencode mcp auth zopdev
 <details>
 <summary><img src="assets/clients/icons/cline.svg" alt="" width="20" height="20" align="top"> <b>Cline</b></summary>
 <a name="cline"></a>
-
-In Cline:
 
 1. Open **MCP Servers → Remote Servers**.
 2. Enter `https://api.zop.dev/mcp-server`.
