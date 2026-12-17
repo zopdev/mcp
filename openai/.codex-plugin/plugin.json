@@ -1,6 +1,6 @@
 {
   "name": "zopdev",
-  "version": "1.24.0",
+  "version": "1.24.1",
   "description": "Provision infrastructure, deploy services, then cut cloud cost, control AI spend and govern it all across AWS, GCP, Azure and Kubernetes.",
   "author": {
     "name": "zopdev",
