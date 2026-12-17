@@ -1,25 +1,24 @@
-<div align="center">
+<p align="center"><img src="assets/logo.png" alt="zopdev" width="96" height="96"></p>
 
-<img src="assets/logo.png" alt="zopdev" width="96" height="96">
+<h1 align="center">zopdev MCP</h1>
 
-# zopdev MCP
+<p align="center"><b>Ask your AI assistant about your cloud. Cut cost, deploy services and control AI spend on AWS, GCP, Azure and Kubernetes.</b></p>
 
-**Ask your AI assistant about your cloud. Cut cost, deploy services and control AI spend on AWS, GCP, Azure and Kubernetes.**
+<p align="center">
+<a href="https://registry.modelcontextprotocol.io/?q=zopdev"><img src="https://img.shields.io/badge/MCP_Registry-dev.zop%2Fzopdev--mcp-1240e0?style=flat-square" alt="MCP Registry"></a>
+<a href="#safe-by-default"><img src="https://img.shields.io/badge/sign_in-OAuth-1a7f37?style=flat-square" alt="Sign in: OAuth"></a>
+<a href="https://github.com/zopdev/mcp/releases"><img src="https://img.shields.io/github/v/release/zopdev/mcp?style=flat-square&label=release&color=0d1117" alt="Release"></a>
+<a href="https://github.com/zopdev/mcp/actions/workflows/validate.yml"><img src="https://github.com/zopdev/mcp/actions/workflows/validate.yml/badge.svg" alt="Checks"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-57606a?style=flat-square" alt="License: Apache-2.0"></a>
+</p>
 
-[![MCP Registry](https://img.shields.io/badge/MCP_Registry-dev.zop%2Fzopdev--mcp-1240e0?style=flat-square)](https://registry.modelcontextprotocol.io/?q=zopdev)
-[![Sign in: OAuth](https://img.shields.io/badge/sign_in-OAuth-1a7f37?style=flat-square)](#safe-by-default)
-[![Release](https://img.shields.io/github/v/release/zopdev/mcp?style=flat-square&label=release&color=0d1117)](https://github.com/zopdev/mcp/releases)
-[![Checks](https://github.com/zopdev/mcp/actions/workflows/validate.yml/badge.svg)](https://github.com/zopdev/mcp/actions/workflows/validate.yml)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-57606a?style=flat-square)](LICENSE)
+<p align="center"><a href="#get-started">Get started</a> · <a href="#connect-your-assistant">Connect your assistant</a> · <a href="https://zop.dev/developer-docs/integrations/mcp-server/overview">Docs</a></p>
 
-[Get started](#get-started) · [Connect your assistant](#connect-your-assistant) · [Docs](https://zop.dev/developer-docs/integrations/mcp-server/overview)
+<p align="center"><img src="assets/how-it-works.svg" alt="Your AI assistant sends your question to zopdev MCP. zopdev MCP checks your access and reads or acts on your cloud." width="860"></p>
 
-<br>
+<h3 align="center">Works with</h3>
 
-<img src="assets/how-it-works.svg" alt="Your AI assistant sends your question to zopdev MCP. zopdev MCP checks your access and reads or acts on your cloud." width="860">
-
-### Works with
-
+<p align="center">
 <a href="#user-content-claude-code"><img src="assets/clients/claude.svg" alt="Claude" width="96"></a>
 <a href="#user-content-chatgpt"><img src="assets/clients/chatgpt.svg" alt="ChatGPT" width="96"></a>
 <a href="#user-content-codex"><img src="assets/clients/codex.svg" alt="Codex" width="96"></a>
@@ -34,10 +33,9 @@
 <a href="#user-content-zed"><img src="assets/clients/zed.svg" alt="Zed" width="96"></a>
 <a href="#user-content-opencode"><img src="assets/clients/opencode.svg" alt="OpenCode" width="96"></a>
 <a href="#user-content-cline"><img src="assets/clients/cline.svg" alt="Cline" width="96"></a>
+</p>
 
-<sub>Listed on the <a href="https://registry.modelcontextprotocol.io/?q=zopdev">Official MCP Registry</a> · <a href="https://glama.ai/mcp/servers/zopdev/mcp">Glama</a> · <a href="https://www.claudepluginhub.com/plugins/zopdev-zopdev">ClaudePluginHub</a></sub>
-
-</div>
+<p align="center"><sub>Listed on the <a href="https://registry.modelcontextprotocol.io/?q=zopdev">Official MCP Registry</a> · <a href="https://glama.ai/mcp/servers/zopdev/mcp">Glama</a> · <a href="https://www.claudepluginhub.com/plugins/zopdev-zopdev">ClaudePluginHub</a></sub></p>
 
 ## Ask things like
 
@@ -95,6 +93,8 @@ claude mcp login zopdev
 <summary><img src="assets/clients/icons/claude.svg" alt="" width="20" height="20" align="top"> <b>Claude (web and desktop)</b></summary>
 <a name="claude"></a>
 
+In Claude:
+
 1. Open **Settings → Connectors**.
 2. Select **Add custom connector**.
 3. Enter `https://api.zop.dev/mcp-server`.
@@ -104,6 +104,8 @@ claude mcp login zopdev
 <details>
 <summary><img src="assets/clients/icons/chatgpt.svg" alt="" width="20" height="20" align="top"> <b>ChatGPT</b></summary>
 <a name="chatgpt"></a>
+
+In ChatGPT:
 
 1. Open [chatgpt.com/plugins](https://chatgpt.com/plugins).
 2. Select **+**, then **Add custom MCP server**.
@@ -128,6 +130,8 @@ codex mcp add zopdev --url https://api.zop.dev/mcp-server
 <summary><img src="assets/clients/icons/cursor.svg" alt="" width="20" height="20" align="top"> <b>Cursor</b></summary>
 <a name="cursor"></a>
 
+In Cursor:
+
 1. Select the **Add to Cursor** button above.
 2. Sign in when asked.
 
@@ -140,6 +144,8 @@ Or add this to `~/.cursor/mcp.json`:
 <details>
 <summary><img src="assets/clients/icons/copilot.svg" alt="" width="20" height="20" align="top"> <b>VS Code (GitHub Copilot)</b></summary>
 <a name="vs-code"></a>
+
+In VS Code:
 
 1. Select the **Install in VS Code** button above.
 2. Sign in when asked.
@@ -198,6 +204,8 @@ agy plugin install https://github.com/zopdev/mcp
 <summary><img src="assets/clients/icons/kiro.svg" alt="" width="20" height="20" align="top"> <b>Kiro</b></summary>
 <a name="kiro"></a>
 
+In Kiro:
+
 1. Select the **Add to Kiro** button above.
 2. Sign in when asked.
 </details>
@@ -218,6 +226,8 @@ In Devin Desktop, open **Customize → MCPs** and choose **Authenticate** if ask
 <details>
 <summary><img src="assets/clients/icons/zed.svg" alt="" width="20" height="20" align="top"> <b>Zed</b></summary>
 <a name="zed"></a>
+
+In Zed:
 
 1. Open **Settings → AI → MCP Servers**.
 2. Select **Add Server → Add Remote Server**.
@@ -242,6 +252,8 @@ opencode mcp auth zopdev
 <details>
 <summary><img src="assets/clients/icons/cline.svg" alt="" width="20" height="20" align="top"> <b>Cline</b></summary>
 <a name="cline"></a>
+
+In Cline:
 
 1. Open **MCP Servers → Remote Servers**.
 2. Enter `https://api.zop.dev/mcp-server`.
