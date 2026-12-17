@@ -380,9 +380,16 @@ integrations, dashboards, provisioning, deploys and remediation workflows.
 <!-- TOOLS:END -->
 
 List tools forward the full filter, sort and pagination surface of the underlying API rather
-than a reduced subset. `tools/list` is filtered per caller — a tool is advertised **if and only
-if** the gate would allow you to invoke it, so an assistant is never shown a capability it
-cannot use.
+than a reduced subset.
+
+**How a client sees these tools.** At `https://api.zop.dev/mcp-server` a client sees three
+tools, and always the same three: `zop_search` finds the right tool for a task, `zop_read`
+runs a read tool and `zop_write` runs a write tool, each as `{"tool": "<name>", "args": {...}}`.
+`zop_search` returns only the tools you can use, and every call through `zop_read` or
+`zop_write` is checked by the same gate as a direct call. A client that wants each tool in the
+table as its own tool connects to `https://api.zop.dev/mcp-server?codemode=false`; there
+`tools/list` is filtered per caller — a tool is advertised **if and only if** the gate would
+allow you to invoke it, so an assistant is never shown a capability it cannot use.
 
 ---
 
