@@ -20,20 +20,20 @@
 
 ### Works with
 
-<a href="#claude-code"><img src="assets/clients/claude.svg" alt="Claude" width="96"></a>
-<a href="#chatgpt"><img src="assets/clients/chatgpt.svg" alt="ChatGPT" width="96"></a>
-<a href="#codex"><img src="assets/clients/codex.svg" alt="Codex" width="96"></a>
-<a href="#cursor"><img src="assets/clients/cursor.svg" alt="Cursor" width="96"></a>
-<a href="#vs-code"><img src="assets/clients/copilot.svg" alt="GitHub Copilot in VS Code" width="96"></a>
-<a href="#gemini-cli"><img src="assets/clients/gemini.svg" alt="Gemini CLI" width="96"></a>
-<a href="#grok-build"><img src="assets/clients/grok.svg" alt="Grok Build" width="96"></a>
+<a href="#user-content-claude-code"><img src="assets/clients/claude.svg" alt="Claude" width="96"></a>
+<a href="#user-content-chatgpt"><img src="assets/clients/chatgpt.svg" alt="ChatGPT" width="96"></a>
+<a href="#user-content-codex"><img src="assets/clients/codex.svg" alt="Codex" width="96"></a>
+<a href="#user-content-cursor"><img src="assets/clients/cursor.svg" alt="Cursor" width="96"></a>
+<a href="#user-content-vs-code"><img src="assets/clients/copilot.svg" alt="GitHub Copilot in VS Code" width="96"></a>
+<a href="#user-content-gemini-cli"><img src="assets/clients/gemini.svg" alt="Gemini CLI" width="96"></a>
+<a href="#user-content-grok-build"><img src="assets/clients/grok.svg" alt="Grok Build" width="96"></a>
 <br>
-<a href="#antigravity"><img src="assets/clients/antigravity.svg" alt="Antigravity" width="96"></a>
-<a href="#kiro"><img src="assets/clients/kiro.svg" alt="Kiro" width="96"></a>
-<a href="#devin"><img src="assets/clients/devin.svg" alt="Devin" width="96"></a>
-<a href="#zed"><img src="assets/clients/zed.svg" alt="Zed" width="96"></a>
-<a href="#opencode"><img src="assets/clients/opencode.svg" alt="OpenCode" width="96"></a>
-<a href="#cline"><img src="assets/clients/cline.svg" alt="Cline" width="96"></a>
+<a href="#user-content-antigravity"><img src="assets/clients/antigravity.svg" alt="Antigravity" width="96"></a>
+<a href="#user-content-kiro"><img src="assets/clients/kiro.svg" alt="Kiro" width="96"></a>
+<a href="#user-content-devin"><img src="assets/clients/devin.svg" alt="Devin" width="96"></a>
+<a href="#user-content-zed"><img src="assets/clients/zed.svg" alt="Zed" width="96"></a>
+<a href="#user-content-opencode"><img src="assets/clients/opencode.svg" alt="OpenCode" width="96"></a>
+<a href="#user-content-cline"><img src="assets/clients/cline.svg" alt="Cline" width="96"></a>
 
 <sub>Listed on the <a href="https://registry.modelcontextprotocol.io/?q=zopdev">Official MCP Registry</a> · <a href="https://glama.ai/mcp/servers/zopdev/mcp">Glama</a> · <a href="https://www.claudepluginhub.com/plugins/zopdev-zopdev">ClaudePluginHub</a></sub>
 
@@ -50,7 +50,7 @@ More ready-to-use prompts: **[PROMPTS.md](PROMPTS.md)**.
 
 ## Built for
 
-<img src="assets/use-cases.svg" alt="FinOps teams: find idle resources, see spend by team and tag, apply savings safely. Platform engineers: deploy and roll back, check service health, schedule non-prod off at night. Engineering leaders: track AI and LLM spend, set budgets per team, get answers without a dashboard." width="860">
+<img src="assets/use-cases.svg" alt="Developers: deploy and roll back services, find why a deploy failed, read pod logs and manifests, stop non-prod at night on a schedule. FinOps teams: find idle and oversized resources, see spend by team, tag and service, apply savings with the evidence, track budgets before they overrun. Engineering leaders: track AI and LLM spend by team, compare cost across clouds, see who changed what and when, keep access read-only by default." width="860">
 
 ## Get started
 
@@ -70,29 +70,30 @@ To test it, ask: **"List my cloud accounts"**. You should see the cloud accounts
 
 **One click:**
 
-[![Add to Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=zopdev&config=eyJ1cmwiOiJodHRwczovL2FwaS56b3AuZGV2L21jcC1zZXJ2ZXIifQ%3D%3D)
-[![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_Server-0098FF?style=flat-square&logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect/mcp/install?name=zopdev&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fapi.zop.dev%2Fmcp-server%22%7D)
-[![Add to Kiro](https://kiro.dev/images/add-to-kiro.svg)](https://kiro.dev/launch/mcp/add?name=zopdev&config=%7B%22url%22%3A%22https%3A%2F%2Fapi.zop.dev%2Fmcp-server%22%7D)
+<a href="https://cursor.com/en/install-mcp?name=zopdev&config=eyJ1cmwiOiJodHRwczovL2FwaS56b3AuZGV2L21jcC1zZXJ2ZXIifQ%3D%3D"><img src="https://cursor.com/deeplink/mcp-install-dark.svg" alt="Add to Cursor" height="32"></a>&nbsp;
+<a href="https://vscode.dev/redirect/mcp/install?name=zopdev&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fapi.zop.dev%2Fmcp-server%22%7D"><img src="assets/buttons/vscode.svg" alt="Install in VS Code" height="32"></a>&nbsp;
+<a href="https://kiro.dev/launch/mcp/add?name=zopdev&config=%7B%22url%22%3A%22https%3A%2F%2Fapi.zop.dev%2Fmcp-server%22%7D"><img src="https://kiro.dev/images/add-to-kiro.svg" alt="Add to Kiro" height="32"></a>
 
 **Or open your assistant below:**
 
-<a name="claude-code"></a>
 <details>
-<summary><b>Claude Code</b></summary>
+<summary><img src="assets/clients/icons/claude.svg" alt="" width="20" height="20" align="top"> <b>Claude Code</b></summary>
+<a name="claude-code"></a>
 
-1. Add the server:
-   ```bash
-   claude mcp add --transport http --scope user zopdev https://api.zop.dev/mcp-server
-   ```
-2. Sign in:
-   ```bash
-   claude mcp login zopdev
-   ```
+Run in your terminal:
+
+```bash
+# 1. Add the server
+claude mcp add --transport http --scope user zopdev https://api.zop.dev/mcp-server
+
+# 2. Sign in
+claude mcp login zopdev
+```
 </details>
 
-<a name="claude"></a>
 <details>
-<summary><b>Claude (web and desktop)</b></summary>
+<summary><img src="assets/clients/icons/claude.svg" alt="" width="20" height="20" align="top"> <b>Claude (web and desktop)</b></summary>
+<a name="claude"></a>
 
 1. Open **Settings → Connectors**.
 2. Select **Add custom connector**.
@@ -100,9 +101,9 @@ To test it, ask: **"List my cloud accounts"**. You should see the cloud accounts
 4. Sign in when asked.
 </details>
 
-<a name="chatgpt"></a>
 <details>
-<summary><b>ChatGPT</b></summary>
+<summary><img src="assets/clients/icons/chatgpt.svg" alt="" width="20" height="20" align="top"> <b>ChatGPT</b></summary>
+<a name="chatgpt"></a>
 
 1. Open [chatgpt.com/plugins](https://chatgpt.com/plugins).
 2. Select **+**, then **Add custom MCP server**.
@@ -112,19 +113,20 @@ To test it, ask: **"List my cloud accounts"**. You should see the cloud accounts
 Needs ChatGPT Business, Enterprise or Edu.
 </details>
 
-<a name="codex"></a>
 <details>
-<summary><b>Codex</b></summary>
+<summary><img src="assets/clients/icons/codex.svg" alt="" width="20" height="20" align="top"> <b>Codex</b></summary>
+<a name="codex"></a>
 
-1. Add the server. Codex opens the sign-in by itself:
-   ```bash
-   codex mcp add zopdev --url https://api.zop.dev/mcp-server
-   ```
+Run in your terminal. Codex opens the sign-in by itself:
+
+```bash
+codex mcp add zopdev --url https://api.zop.dev/mcp-server
+```
 </details>
 
-<a name="cursor"></a>
 <details>
-<summary><b>Cursor</b></summary>
+<summary><img src="assets/clients/icons/cursor.svg" alt="" width="20" height="20" align="top"> <b>Cursor</b></summary>
+<a name="cursor"></a>
 
 1. Select the **Add to Cursor** button above.
 2. Sign in when asked.
@@ -135,9 +137,9 @@ Or add this to `~/.cursor/mcp.json`:
 ```
 </details>
 
-<a name="vs-code"></a>
 <details>
-<summary><b>VS Code (GitHub Copilot)</b></summary>
+<summary><img src="assets/clients/icons/copilot.svg" alt="" width="20" height="20" align="top"> <b>VS Code (GitHub Copilot)</b></summary>
+<a name="vs-code"></a>
 
 1. Select the **Install in VS Code** button above.
 2. Sign in when asked.
@@ -148,87 +150,98 @@ Or add this to `.vscode/mcp.json`:
 ```
 </details>
 
-<a name="gemini-cli"></a>
 <details>
-<summary><b>Gemini CLI</b></summary>
+<summary><img src="assets/clients/icons/gemini.svg" alt="" width="20" height="20" align="top"> <b>Gemini CLI</b></summary>
+<a name="gemini-cli"></a>
 
-1. Add the server:
-   ```bash
-   gemini mcp add --scope user --transport http zopdev https://api.zop.dev/mcp-server
-   ```
+Run in your terminal:
+
+```bash
+# 1. Add the server
+gemini mcp add --scope user --transport http zopdev https://api.zop.dev/mcp-server
+```
+
 2. Start Gemini CLI and run `/mcp auth zopdev`.
 </details>
 
-<a name="grok-build"></a>
 <details>
-<summary><b>Grok Build</b></summary>
+<summary><img src="assets/clients/icons/grok.svg" alt="" width="20" height="20" align="top"> <b>Grok Build</b></summary>
+<a name="grok-build"></a>
 
-1. Add the server:
-   ```bash
-   grok mcp add --transport http zopdev https://api.zop.dev/mcp-server
-   ```
+Run in your terminal:
+
+```bash
+# 1. Add the server
+grok mcp add --transport http zopdev https://api.zop.dev/mcp-server
+```
+
 2. Start `grok` and open `/mcps`.
 3. Select `zopdev` and press `i` to sign in.
 </details>
 
-<a name="antigravity"></a>
 <details>
-<summary><b>Antigravity</b></summary>
+<summary><img src="assets/clients/icons/antigravity.svg" alt="" width="20" height="20" align="top"> <b>Antigravity</b></summary>
+<a name="antigravity"></a>
 
-1. Install the plugin:
-   ```bash
-   agy plugin install https://github.com/zopdev/mcp
-   ```
+Run in your terminal:
+
+```bash
+# 1. Install the plugin
+agy plugin install https://github.com/zopdev/mcp
+```
+
 2. Start `agy` and open `/plugin`.
 3. Expand **zopdev** and choose **Sign in**.
 </details>
 
-<a name="kiro"></a>
 <details>
-<summary><b>Kiro</b></summary>
+<summary><img src="assets/clients/icons/kiro.svg" alt="" width="20" height="20" align="top"> <b>Kiro</b></summary>
+<a name="kiro"></a>
 
 1. Select the **Add to Kiro** button above.
 2. Sign in when asked.
 </details>
 
-<a name="devin"></a>
 <details>
-<summary><b>Devin</b></summary>
+<summary><img src="assets/clients/icons/devin.svg" alt="" width="20" height="20" align="top"> <b>Devin</b></summary>
+<a name="devin"></a>
 
-1. Add the server. Devin opens the sign-in:
-   ```bash
-   devin mcp add zopdev --url https://api.zop.dev/mcp-server -s user
-   ```
-2. In Devin Desktop, open **Customize → MCPs** and choose **Authenticate** if asked.
+Run in your terminal. Devin opens the sign-in:
+
+```bash
+devin mcp add zopdev --url https://api.zop.dev/mcp-server -s user
+```
+
+In Devin Desktop, open **Customize → MCPs** and choose **Authenticate** if asked.
 </details>
 
-<a name="zed"></a>
 <details>
-<summary><b>Zed</b></summary>
+<summary><img src="assets/clients/icons/zed.svg" alt="" width="20" height="20" align="top"> <b>Zed</b></summary>
+<a name="zed"></a>
 
 1. Open **Settings → AI → MCP Servers**.
 2. Select **Add Server → Add Remote Server**.
 3. Enter `https://api.zop.dev/mcp-server` and sign in.
 </details>
 
-<a name="opencode"></a>
 <details>
-<summary><b>OpenCode</b></summary>
+<summary><img src="assets/clients/icons/opencode.svg" alt="" width="20" height="20" align="top"> <b>OpenCode</b></summary>
+<a name="opencode"></a>
 
-1. Add the server:
-   ```bash
-   opencode mcp add zopdev --global --url https://api.zop.dev/mcp-server
-   ```
-2. Sign in:
-   ```bash
-   opencode mcp auth zopdev
-   ```
-On OpenCode 1, leave out `--global`.
+Run in your terminal:
+
+```bash
+# 1. Add the server (on OpenCode 1, leave out --global)
+opencode mcp add zopdev --global --url https://api.zop.dev/mcp-server
+
+# 2. Sign in
+opencode mcp auth zopdev
+```
 </details>
 
-<a name="cline"></a>
 <details>
-<summary><b>Cline</b></summary>
+<summary><img src="assets/clients/icons/cline.svg" alt="" width="20" height="20" align="top"> <b>Cline</b></summary>
+<a name="cline"></a>
 
 1. Open **MCP Servers → Remote Servers**.
 2. Enter `https://api.zop.dev/mcp-server`.
