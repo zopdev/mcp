@@ -66,9 +66,12 @@ problems.push(...c.checkPluginNames({
   'openai/.codex-plugin/plugin.json': files.openai,
 }));
 
-// Cursor reads mcp.json; Claude Code, Codex and Grok Build read .mcp.json.
-// They must be byte-for-byte identical (so the checks on .mcp.json cover both).
-// Read as text: a reformatted copy with the same JSON still counts as drift.
+// Cursor and Grok Build read mcp.json; Claude Code and Codex read .mcp.json.
+const cursorMcp = readJson('mcp.json');
+if (cursorMcp) problems.push(...c.checkCursorMcpJson(cursorMcp));
+if (files.cursor) problems.push(...c.checkCursorManifest(files.cursor));
+problems.push(...c.checkListingText(files));
+
 function readText(rel) {
   try {
     return readFileSync(join(root, rel), 'utf8');
@@ -76,7 +79,11 @@ function readText(rel) {
     return null;
   }
 }
-problems.push(...c.checkMcpCopy(readText('.mcp.json'), readText('mcp.json')));
+// Every file a directory or client shows to people.
+const LISTING_FILES = ['server.json', 'README.md', 'llms-install.md', '.claude-plugin/plugin.json', '.claude-plugin/marketplace.json',
+  '.codex-plugin/plugin.json', '.agents/plugins/marketplace.json', '.cursor-plugin/plugin.json', 'gemini-extension.json',
+  '.antigravity-plugin/plugin.json', 'openai/.codex-plugin/plugin.json'];
+problems.push(...c.checkBrand(Object.fromEntries(LISTING_FILES.map((f) => [f, readText(f)]))));
 
 // Paths the manifests point at must be strings and exist. A missing or
 // non-string value is reported, not skipped (and never reaches path.join,
@@ -86,6 +93,8 @@ function checkPath(label, base, rel) {
   else if (!existsSync(join(root, base, rel))) problems.push(`${label}: "${rel}" does not exist`);
 }
 checkPath('.codex-plugin/plugin.json mcpServers', '.', files.codex?.mcpServers);
+checkPath('.codex-plugin/plugin.json logo', '.', files.codex?.interface?.logo);
+checkPath('.codex-plugin/plugin.json composerIcon', '.', files.codex?.interface?.composerIcon);
 checkPath('.cursor-plugin/plugin.json logo', '.', files.cursor?.logo);
 // Antigravity resolves the logo from the plugin root (the repo root), not from .antigravity-plugin/.
 checkPath('.antigravity-plugin/plugin.json logo', '.', files.antigravity?.logo);
@@ -105,6 +114,17 @@ try {
 }
 if (readme !== null) problems.push(...c.checkReadme(readme));
 
+// One logo: assets/logo.png. openai/ is zipped on its own (the ZIP root is the
+// plugin root), so it carries a copy, which must stay byte-identical.
+{
+  const a = existsSync(join(root, 'assets/logo.png')) ? readFileSync(join(root, 'assets/logo.png')) : null;
+  const b = existsSync(join(root, 'openai/assets/logo.png')) ? readFileSync(join(root, 'openai/assets/logo.png')) : null;
+  problems.push(...c.checkLogoCopy(a, b));
+}
+for (const k of ['logo', 'composerIcon']) {
+  const rel = files.codex?.interface?.[k];
+  if (typeof rel === 'string' && existsSync(join(root, rel))) problems.push(...c.checkPng(`.codex-plugin ${k} ${rel}`, readFileSync(join(root, rel))));
+}
 if (files.openai) {
   problems.push(...c.checkOpenAIManifest(files.openai, { submission: args.has('--submission'), demoURL: process.env[c.DEMO_URL_ENV] }));
   for (const k of ['logo', 'composerIcon']) {

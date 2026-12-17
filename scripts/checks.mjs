@@ -6,6 +6,8 @@
 // - server.json on `main` is what the zopnight release job publishes to the MCP
 //   registry, where a published version can never be changed.
 // - The plugin manifests, .mcp.json and the README must name the same server.
+// - Every listing file shows one brand, one copy set and one homepage, each
+//   text within the limit of the surface that shows it (CONTRIBUTING.md).
 // - openai/ is the ChatGPT/Codex directory package; its limits come from
 //   https://developers.openai.com/plugins/deploy/submission.md
 
@@ -86,8 +88,9 @@ export function checkRootMcpJson(m) {
 }
 
 // Gemini CLI reads gemini-extension.json at the repo root. Same server and
-// endpoint as .mcp.json, in Gemini's own shape: httpUrl (Streamable HTTP) and
-// OAuth discovery turned on. Fail closed on any other key, as the other files do.
+// endpoint as .mcp.json: type "http" (Streamable HTTP) with url, and OAuth
+// discovery turned on. Gemini CLI's validator reports httpUrl as deprecated in
+// favour of url with type "http", so httpUrl fails here. Fail closed on any other key, as the other files do.
 export function checkGeminiManifest(m) {
   const f = 'gemini-extension.json';
   const p = [];
@@ -99,8 +102,9 @@ export function checkGeminiManifest(m) {
     return p;
   }
   const s = m.mcpServers[SERVER_KEY];
-  p.push(...unknownKeys(f, s, ['httpUrl', 'oauth']));
-  if (s?.httpUrl !== ENDPOINT) p.push(`${f}: httpUrl must be ${ENDPOINT}, got ${s?.httpUrl}`);
+  p.push(...unknownKeys(f, s, ['type', 'url', 'oauth']));
+  if (s?.type !== 'http') p.push(`${f}: type must be "http", got "${s?.type}"`);
+  if (s?.url !== ENDPOINT) p.push(`${f}: url must be ${ENDPOINT}, got ${s?.url}`);
   p.push(...unknownKeys(f, s?.oauth, ['enabled'], 'oauth.'));
   if (s?.oauth?.enabled !== true) p.push(`${f}: oauth.enabled must be true`);
   return p;
@@ -175,18 +179,42 @@ export function checkOpenAIMcpJson(m) {
 // --- Claude / Codex plugin manifests ----------------------------------------
 
 // The Codex plugin at the repo root attaches the server through this file.
+// It also carries the listing fields OpenAI requires of a plugin (supportURL,
+// logo, composerIcon), the same as the openai/ package.
 export function checkCodexManifest(m) {
-  if (m?.mcpServers !== './.mcp.json') return ['.codex-plugin/plugin.json: mcpServers must be "./.mcp.json"'];
-  return [];
+  const f = '.codex-plugin/plugin.json';
+  const p = [];
+  if (m?.mcpServers !== './.mcp.json') p.push(`${f}: mcpServers must be "./.mcp.json"`);
+  if (!isHttps(m?.interface?.supportURL)) p.push(`${f}: interface.supportURL must be an https URL`);
+  for (const k of ['logo', 'composerIcon']) if (!insidePackage(m?.interface?.[k])) p.push(`${f}: interface.${k} must be a ./ path inside the repository`);
+  return p;
 }
 
-// mcp.json (Cursor) must be an exact copy of .mcp.json (the other plugins).
-// A missing .mcp.json is already reported by its own read; only mcp.json's
-// absence is reported here.
-export function checkMcpCopy(rootMcp, cursorMcp) {
-  if (cursorMcp === null) return ['mcp.json: missing (Cursor reads it; it must be a copy of .mcp.json)'];
-  if (rootMcp !== null && rootMcp !== cursorMcp) return ['mcp.json: differs from .mcp.json; the two must be identical (Cursor reads mcp.json, the other plugins read .mcp.json)'];
-  return [];
+// mcp.json at the repo root: read by Cursor and Grok Build (one plugin format).
+// Their documented remote-server entry is the url alone, so no type key here
+// (.mcp.json keeps type "http", which Claude Code documents). Fail closed on any
+// other key, so a header or credential cannot slip in.
+export function checkCursorMcpJson(m) {
+  const f = 'mcp.json';
+  const servers = Object.keys(m?.mcpServers ?? {});
+  if (servers.length !== 1 || servers[0] !== SERVER_KEY) return [`${f}: expected one server named "${SERVER_KEY}", got [${servers.join(', ')}]`];
+  const s = m.mcpServers[SERVER_KEY];
+  const p = unknownKeys(f, s, ['url']);
+  if (s?.url !== ENDPOINT) p.push(`${f}: url must be ${ENDPOINT}, got ${s?.url}`);
+  return p;
+}
+
+// .cursor-plugin/plugin.json: only the fields the plugin reference documents
+// (https://docs.grok.com/build/agents-window/reference/plugins; cursor.com/docs/plugins
+// redirects there). displayName, category and tags are not plugin.json fields:
+// category and tags belong to marketplace.json entries.
+export const CURSOR_FIELDS = ['name', 'description', 'version', 'author', 'homepage', 'repository', 'license', 'keywords', 'logo',
+  'rules', 'agents', 'skills', 'commands', 'hooks', 'mcpServers', 'variables'];
+export function checkCursorManifest(m) {
+  const f = '.cursor-plugin/plugin.json';
+  const p = Object.keys(m ?? {}).filter((k) => !CURSOR_FIELDS.includes(k)).map((k) => `${f}: "${k}" is not a documented plugin.json field`);
+  if (!str(m?.author?.name)) p.push(`${f}: author.name is required`);
+  return p;
 }
 
 export function checkPluginNames(manifests) {
@@ -194,6 +222,103 @@ export function checkPluginNames(manifests) {
   for (const [file, m] of Object.entries(manifests)) {
     if (m?.name !== SERVER_KEY) p.push(`${file}: name must be "${SERVER_KEY}", got "${m?.name}"`);
   }
+  return p;
+}
+
+// --- listing text --------------------------------------------------------------
+
+// One brand, one copy set, one homepage across every listing file, each text
+// within the limit of the surface that shows it. CONTRIBUTING.md § Listing text
+// names the source of each limit.
+export const BRAND = 'zopdev';
+const KEYWORD = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+export const LIMITS = {
+  registryTitle: 100, // MCP registry server.schema.json: title maxLength
+  registryDescription: 100, // MCP registry server.schema.json: description maxLength
+  shortDescription: 30, // OpenAI plugin listing: interface.shortDescription
+  displayName: 30, // OpenAI plugin listing: interface.displayName
+  pluginDescription: 160, // Antigravity: description, 120-160 characters recommended
+};
+
+// The single logo and the openai/ package's copy of it must be the same bytes.
+export function checkLogoCopy(main, copy) {
+  if (main === null) return ['assets/logo.png: missing (every manifest and the README use it)'];
+  if (copy === null) return ['openai/assets/logo.png: missing (the ZIP is built from openai/ alone, so it needs its own copy)'];
+  return Buffer.compare(main, copy) === 0 ? [] : ['openai/assets/logo.png: differs from assets/logo.png; copy the file again'];
+}
+
+// The old spelling must not come back in a file a directory shows.
+export function checkBrand(texts) {
+  return Object.entries(texts).filter(([, t]) => typeof t === 'string' && /ZopDev/.test(t))
+    .map(([file]) => `${file}: writes the brand as "ZopDev"; use "${BRAND}"`);
+}
+
+export function checkListingText(x) {
+  const p = [];
+  const len = (v) => [...(v ?? '')].length;
+  const max = (label, v, n) => { if (len(v) > n) p.push(`${label} is ${len(v)} characters, limit ${n}`); };
+  max('server.json: title', x.server?.title, LIMITS.registryTitle);
+  max('server.json: description', x.server?.description, LIMITS.registryDescription);
+  max('.codex-plugin/plugin.json: interface.shortDescription', x.codex?.interface?.shortDescription, LIMITS.shortDescription);
+  max('.codex-plugin/plugin.json: interface.displayName', x.codex?.interface?.displayName, LIMITS.displayName);
+  max('.antigravity-plugin/plugin.json: description', x.antigravity?.description, LIMITS.pluginDescription);
+  if (x.server?.title !== BRAND) p.push(`server.json: title must be "${BRAND}", got "${x.server?.title}"`);
+
+  // The brand wherever a name is shown.
+  const names = {
+    '.claude-plugin/plugin.json displayName': x.claude?.displayName,
+    '.claude-plugin/plugin.json author.name': x.claude?.author?.name,
+    '.claude-plugin/marketplace.json owner.name': x.claudeMarket?.owner?.name,
+    '.codex-plugin/plugin.json author.name': x.codex?.author?.name,
+    '.codex-plugin/plugin.json interface.displayName': x.codex?.interface?.displayName,
+    '.codex-plugin/plugin.json interface.developerName': x.codex?.interface?.developerName,
+    '.agents/plugins/marketplace.json interface.displayName': x.agentsMarket?.interface?.displayName,
+    '.cursor-plugin/plugin.json author.name': x.cursor?.author?.name,
+    '.antigravity-plugin/plugin.json displayName': x.antigravity?.displayName,
+    '.antigravity-plugin/plugin.json author.name': x.antigravity?.author?.name,
+    'openai/.codex-plugin/plugin.json interface.displayName': x.openai?.interface?.displayName,
+    'openai/.codex-plugin/plugin.json interface.developerName': x.openai?.interface?.developerName,
+  };
+  for (const [label, v] of Object.entries(names)) if (v !== BRAND) p.push(`${label} must be "${BRAND}", got "${v}"`);
+
+  // One plugin description, one short description, one homepage.
+  const same = (what, entries) => {
+    const distinct = [...new Set(Object.values(entries))];
+    if (distinct.length > 1) p.push(`${what} differs: ${Object.entries(entries).map(([f, v]) => `${f}=${JSON.stringify(v)}`).join(', ')}`);
+  };
+  same('plugin description', {
+    '.claude-plugin/plugin.json': x.claude?.description,
+    '.claude-plugin/marketplace.json plugins[0]': x.claudeMarket?.plugins?.[0]?.description,
+    '.codex-plugin/plugin.json': x.codex?.description,
+    '.cursor-plugin/plugin.json': x.cursor?.description,
+    'gemini-extension.json': x.gemini?.description,
+    '.antigravity-plugin/plugin.json': x.antigravity?.description,
+    'openai/.codex-plugin/plugin.json': x.openai?.description,
+  });
+  same('interface.shortDescription', {
+    '.codex-plugin/plugin.json': x.codex?.interface?.shortDescription,
+    'openai/.codex-plugin/plugin.json': x.openai?.interface?.shortDescription,
+  });
+  same('keywords', Object.fromEntries(['claude', 'codex', 'cursor', 'antigravity', 'openai'].map((k) => [k, JSON.stringify(x[k]?.keywords)])));
+  for (const k of x.openai?.keywords ?? []) if (!KEYWORD.test(k)) p.push(`keyword "${k}" must be lowercase kebab-case`);
+  same('starter prompts', {
+    '.codex-plugin/plugin.json interface.defaultPrompt': JSON.stringify(x.codex?.interface?.defaultPrompt),
+    '.antigravity-plugin/plugin.json suggestedPrompts': JSON.stringify(x.antigravity?.suggestedPrompts),
+    'openai/.codex-plugin/plugin.json interface.defaultPrompt': JSON.stringify(x.openai?.interface?.defaultPrompt),
+  });
+  same('Codex category', {
+    '.codex-plugin/plugin.json': x.codex?.interface?.category,
+    '.agents/plugins/marketplace.json': x.agentsMarket?.plugins?.[0]?.category,
+    'openai/.codex-plugin/plugin.json': x.openai?.interface?.category,
+  });
+  same('logo', { '.cursor-plugin/plugin.json': x.cursor?.logo, '.antigravity-plugin/plugin.json': x.antigravity?.logo, '.codex-plugin/plugin.json': x.codex?.interface?.logo?.replace(/^\.\//, '') });
+  same('homepage', {
+    '.claude-plugin/plugin.json': x.claude?.homepage,
+    '.codex-plugin/plugin.json': x.codex?.homepage,
+    '.cursor-plugin/plugin.json': x.cursor?.homepage,
+    '.antigravity-plugin/plugin.json': x.antigravity?.homepage,
+    'openai/.codex-plugin/plugin.json': x.openai?.homepage,
+  });
   return p;
 }
 

@@ -2,7 +2,7 @@
   "name": "zopdev-mcp-repo",
   "private": true,
   "type": "module",
-  "description": "Checks and packaging for the ZopDev MCP listing files. No runtime code; no dependencies.",
+  "description": "Checks and packaging for the zopdev MCP listing files. No runtime code; no dependencies.",
   "engines": {
     "node": ">=20"
   },

@@ -4,7 +4,8 @@
   "description": "Provision infrastructure, deploy services, then cut cloud cost, control AI spend and govern it all across AWS, GCP, Azure and Kubernetes.",
   "mcpServers": {
     "zopdev": {
-      "httpUrl": "https://api.zop.dev/mcp-server",
+      "type": "http",
+      "url": "https://api.zop.dev/mcp-server",
       "oauth": {
         "enabled": true
       }
