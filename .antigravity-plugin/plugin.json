@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "zopdev",
   "displayName": "zopdev",
-  "version": "1.25.0",
+  "version": "1.25.1",
   "description": "Provision infrastructure, deploy services, then cut cloud cost, control AI spend and govern it all across AWS, GCP, Azure and Kubernetes.",
   "logo": "assets/logo.png",
   "suggestedPrompts": [
