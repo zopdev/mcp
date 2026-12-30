@@ -306,9 +306,9 @@ action is still there, and zopdev checks your access on each one.
 | **Optimize** | 22 | 10 | 12 | recommendations and their savings, schedules, overrides, resource groups |
 | **Operate** | 57 | 25 | 32 | start/stop history, actions, scheduler events, provisioning jobs |
 | **Govern** | 105 | 44 | 61 | tagging policies, smart tags, roles, users, audit logs, notifications |
-| **Ship** | 102 | 44 | 58 | projects, environments, Services, infrastructure, deploy status |
+| **Ship** | 108 | 45 | 63 | projects, environments, Services, infrastructure, deploy status |
 | **Diagnose** | 15 | 15 | 0 | metrics, error detail, state behind a failed deploy or job |
-| **Total** | **389** | **211** | **178** | |
+| **Total** | **395** | **212** | **183** | |
 
 <!-- TOOLS:END -->
 
@@ -323,7 +323,7 @@ To list each tool on its own, connect to `https://api.zop.dev/mcp-server?codemod
 | **Endpoint** | `https://api.zop.dev/mcp-server` |
 | **Transport** | Streamable HTTP (JSON-RPC 2.0 over HTTP POST) |
 | **Auth** | OAuth 2.1 with PKCE, or a personal access token |
-| **Tools** | 389 — 211 read, 178 write |
+| **Tools** | 395 — 212 read, 183 write |
 | **MCP versions** | `2024-11-05`, `2025-03-26`, `2025-06-18` (default) |
 
 OAuth follows RFC 7591 (dynamic client registration), RFC 9728 (protected resource metadata), RFC 8414 (server metadata), RFC 7009 (revocation) and RFC 8707 (resource indicators), and accepts Client ID Metadata Documents. The endpoints sit at the host root:
